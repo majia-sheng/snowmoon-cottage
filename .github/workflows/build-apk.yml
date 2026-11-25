@@ -190,7 +190,7 @@ jobs:
           # not always fire on rotate, so re-apply here too.
           if 'void onResume' not in s:
               insert_method("    @Override\n"
-                            "    protected void onResume() {\n"
+                            "    public void onResume() {\n"
                             "        super.onResume();\n"
                             "        hideSystemBars();\n"
                             "    }\n")
