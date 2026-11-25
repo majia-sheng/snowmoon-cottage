@@ -735,7 +735,7 @@ window.__hutTone = (function () {
       #audioMuteBtn.off { opacity: .55; }
       .wp-panel { display: none; margin-top: 7px; border-top: 1px solid rgba(255,255,255,.09); padding-top: 2px; }
       body.insnow #wpSnow { display: block; }
-      /* 雪峰秘境同理：专属面板互斥显示，底部栏自身收起钮隐藏防重叠 */
+      /* 雪峰同理：专属面板互斥显示，底部栏自身收起钮隐藏防重叠 */
       body.inmtn #stateGrid, body.inmtn #autoRow, body.inmtn #gameRow { display: none; }
       body.inmtn #botToggle { display: none !important; }
       body.inmtn #topbar { border-color: rgba(214,205,255,.4); }
@@ -1120,8 +1120,8 @@ body.fpv #interactWrap, body.roam #interactWrap { bottom: calc(env(safe-area-ins
 #interactSheet .is-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .is-btn { min-height: 34px; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: #eef1f8; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .is-btn:active { transform: scale(.96); }
-/* 反馈轮：视角按钮移到右上角，只剩一个小摄像头图标（透明小圆钮）；列表改在它下方竖着展开。 */
-#viewCycleBtn { position: absolute; right: calc(env(safe-area-inset-right, 0px) + 10px); top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: auto; width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(15,23,42,.30); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #f1f5f9; font: inherit; font-size: 15px; line-height: 1; font-weight: 700; cursor: pointer; pointer-events: auto; }
+/* 反馈2轮：视角选择器搬到左上第二排微图标栏（#quickIcons 内首位），右上角彻底留白；按钮改用 👁，不与拍照 📷 重复；下拉仍在按钮下方竖着展开。 */
+#viewCycleBtn { position: static; flex: none; width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(15,23,42,.30); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #f1f5f9; font: inherit; font-size: 15px; line-height: 1; font-weight: 700; cursor: pointer; pointer-events: auto; }
 #viewCycleBtn:active { transform: scale(.95); }
 /* 设置与世界中心弹窗 */
 #hubModalWrap { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(8,12,20,.45); }
@@ -1157,20 +1157,20 @@ body.insnow #hubModal #wpSnow, body.inmtn #hubModal #wpMtn, body.inmoon #hubModa
    只做视觉与 HUD 结构；不碰相机机位、物理碰撞、玩法逻辑。
    玻璃：background: rgba(14, 22, 34, 0.38)；blur(16px) saturate(1.25)；
    边框 1px solid rgba(255,255,255,0.16)；主强调色冰川蓝 #7DD3FC / #BAE6FD。 */
-#capsule { top: calc(max(env(safe-area-inset-top, 0px), 12px) + 10px); left: max(env(safe-area-inset-left, 0px), 12px); max-width: calc(100vw - 66px); background: rgba(14, 22, 34, 0.38); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); }
+#capsule { top: calc(max(env(safe-area-inset-top, 0px), 12px) + 10px); left: max(env(safe-area-inset-left, 0px), 14px); max-width: calc(100vw - 28px); background: rgba(14, 22, 34, 0.38); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); } /* 反馈2轮：右上角已空，max-width 不再给视角按钮让位（原 100vw-66px）；左缩进 14px 避让挖孔 */
 #capWorldBtn { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: #BAE6FD; font-weight: 800; cursor: pointer; white-space: nowrap; }
 #capWorldBtn:active { opacity: .75; }
 #capsule .cap-sep { color: rgba(255, 255, 255, .45); }
 #capCoins { color: #BAE6FD; }
 #capSetBtn { border-color: rgba(255, 255, 255, 0.16); }
 /* 第二行快捷微图标：移到左上胶囊下方左对齐；右上角彻底留白给风景 */
-#quickIcons { top: calc(max(env(safe-area-inset-top, 0px), 12px) + 56px); right: auto; left: max(env(safe-area-inset-left, 0px), 12px); align-items: center; }
+#quickIcons { top: calc(max(env(safe-area-inset-top, 0px), 12px) + 56px); right: auto; left: max(env(safe-area-inset-left, 0px), 14px); align-items: center; }
 .quick-ic { background: rgba(14, 22, 34, 0.38); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); opacity: .92; }
 #qiWorldAct { display: none; }
 body.insnow #qiWorldAct, body.inmtn #qiWorldAct, body.inmoon #qiWorldAct { display: inline-flex; align-items: center; justify-content: center; }
 #qiHachi { font-size: 11px; font-weight: 700; color: #BAE6FD; background: rgba(14, 22, 34, 0.38); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
 /* 世界快捷切换浮层 / 本世界互动浮层：胶囊下方轻量弹出 */
-#worldPop, #worldActPop { position: absolute; z-index: 71; top: calc(max(env(safe-area-inset-top, 0px), 12px) + 100px); left: max(env(safe-area-inset-left, 0px), 12px); display: none; flex-direction: column; gap: 6px; min-width: 168px; max-width: min(280px, 72vw); padding: 8px; border-radius: 16px; background: rgba(14, 22, 34, 0.38); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 8px 30px rgba(2, 8, 20, .35); pointer-events: auto; }
+#worldPop, #worldActPop { position: absolute; z-index: 71; top: calc(max(env(safe-area-inset-top, 0px), 12px) + 100px); left: max(env(safe-area-inset-left, 0px), 14px); display: none; flex-direction: column; gap: 6px; min-width: 168px; max-width: min(280px, 72vw); padding: 8px; border-radius: 16px; background: rgba(14, 22, 34, 0.38); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 8px 30px rgba(2, 8, 20, .35); pointer-events: auto; }
 #worldPop.open, #worldActPop.open { display: flex; }
 .wpick-btn { min-height: 36px; padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.07); color: #eef1f8; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left; }
 .wpick-btn.active { background: #7DD3FC; border-color: #7DD3FC; color: #082f49; }
@@ -1186,14 +1186,13 @@ body.insnow #worldActPop #wpSnow, body.inmtn #worldActPop #wpMtn, body.inmoon #w
 #worldActPop .wp-btn[data-mtn="climb"], #worldActPop .wp-btn[data-mtn="telescope"], #worldActPop .wp-btn[data-mtn="onsen"], #worldActPop .wp-btn[data-mtn="bell"], #worldActPop .wp-btn[data-mtn="sled"], #worldActPop .wp-btn[data-mtn="milk"], #worldActPop .wp-btn[data-mtn="cave"], #worldActPop .wp-btn[data-mtn="snow"] { display: none !important; }
 #worldActPop .wp-btn[data-moon="lounge"], #worldActPop .wp-btn[data-moon="rover"], #worldActPop .wp-btn[data-moon="holo"], #worldActPop .wp-btn[data-moon="flag"], #worldActPop .wp-btn[data-moon="home"] { display: none !important; }
 /* 左下只剩摇杆：低透明磨砂（左下「互动 ▴」入口已按纠正删除，动作/游戏全走靠近触发） */
-#joy { left: max(env(safe-area-inset-left, 0px), 12px); bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 46px); background: rgba(14, 22, 34, 0.38); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); }
+#joy { left: max(env(safe-area-inset-left, 0px), 14px); bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 46px); background: rgba(14, 22, 34, 0.38); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); }
 .fpv-action { right: max(env(safe-area-inset-right, 0px), 12px); }
-/* 反馈轮：视角选择器已移到右上角（小摄像头 + 下方竖列表） */
-#viewCycleBtn { right: max(env(safe-area-inset-right, 0px), 10px); top: calc(max(env(safe-area-inset-top, 0px), 12px) + 10px); bottom: auto; width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 50%; background: rgba(14, 22, 34, 0.30); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 15px; line-height: 1; }
-#viewPicker { position: absolute; z-index: 71; right: max(env(safe-area-inset-right, 0px), 12px); top: calc(max(env(safe-area-inset-top, 0px), 12px) + 48px); display: none; flex-direction: column; align-items: stretch; gap: 6px; min-width: 92px; max-width: min(200px, 60vw); padding: 6px; border-radius: 14px; background: rgba(14, 22, 34, 0.38); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 8px 30px rgba(2, 8, 20, .35); pointer-events: auto; }
+/* 反馈2轮：视角选择器搬到左上第二排（#quickIcons 首位 👁），右上角彻底留白；34px 与同排图标等大 */
+#viewCycleBtn { position: static; right: auto; top: auto; bottom: auto; flex: none; width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; background: rgba(14, 22, 34, 0.30); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 15px; line-height: 1; }
+#viewPicker { position: absolute; z-index: 71; left: max(env(safe-area-inset-left, 0px), 14px); right: auto; top: calc(max(env(safe-area-inset-top, 0px), 12px) + 100px); display: none; flex-direction: column; align-items: stretch; gap: 6px; min-width: 92px; max-width: min(200px, 60vw); padding: 6px; border-radius: 14px; background: rgba(14, 22, 34, 0.38); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 8px 30px rgba(2, 8, 20, .35); pointer-events: auto; }
 #viewPicker.open { display: flex; }
-/* 反馈轮：视角列表展开时暂时藏起右上角叫醒小键，两者同在右上角、竖着会重叠；列表一收即恢复（由 JS 的 view-picker-open 类控制）。 */
-body.view-picker-open #sleepChip { display: none !important; }
+/* 反馈2轮：视角选择器已搬离右上角，展开时不再需要藏叫醒小键（旧 view-picker-open 规则删除）。 */
 .vpick-btn { min-height: 28px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.07); color: #eef1f8; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; text-align: center; }
 .vpick-btn.active { background: #7DD3FC; border-color: #7DD3FC; color: #082f49; }
 .vpick-btn:active { transform: scale(.96); }
@@ -1271,7 +1270,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
       <div id="mapRow">
         <button class="cam-btn active" id="mapHomeBtn" type="button">小屋</button>
         <button class="cam-btn" id="mapSnowBtn" data-map="snow" type="button">北海道</button>
-        <button class="cam-btn" id="mapMtnBtn" data-map="mountain" type="button">雪峰秘境</button>
+        <button class="cam-btn" id="mapMtnBtn" data-map="mountain" type="button">雪峰</button>
         <button class="cam-btn" id="mapMoonBtn" data-map="moon" type="button">月球</button>
         <button class="cam-btn" id="summitWarpBtn" type="button">直达山顶</button>
         <button class="cam-btn" id="photoBtn" type="button">拍照模式</button>
@@ -1311,7 +1310,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           <button class="wp-btn" data-snow="home" type="button">回小屋</button>
         </div>
       </div>
-      <!-- 雪峰秘境专属面板：只在高山场景挂载，按钮回调带场景守卫 -->
+      <!-- 雪峰专属面板：只在高山场景挂载，按钮回调带场景守卫 -->
       <div class="wp-panel" id="wpMtn">
         <div class="wp-head"><span class="wp-title">雪峰互动</span><button class="wp-toggle" id="wpMtnToggle" type="button" aria-expanded="true" aria-label="收起雪峰面板"><span class="pt-txt">收起</span></button></div>
         <div class="wp-body">
@@ -1419,13 +1418,13 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
     <div id="miniHud">
       <div id="capsule"><button id="capWorldBtn" type="button" aria-haspopup="true" aria-expanded="false" title="切换世界"><span id="capWorld">小屋</span> ▾</button><span class="cap-sep">·</span><span id="capWxIcon" aria-hidden="true">☀️</span><span id="capWeather">晴天</span><span class="cap-sep">·</span><span aria-hidden="true">💰</span><span id="capCoins">0</span><button id="capSetBtn" type="button" aria-label="设置">⚙</button></div>
       <div id="quickIcons">
+        <button id="viewCycleBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="视角：焦点全景" title="视角">👁</button>
         <button class="quick-ic" id="qiPhoto" type="button" aria-label="拍照" title="拍照">📷</button>
         <button class="quick-ic" id="qiBag" type="button" aria-label="背包" title="背包">🎒</button>
         <button class="quick-ic" id="qiSpeak" type="button" aria-label="吉伊说话" title="吉伊说话">💬</button>
         <button class="quick-ic" id="qiWorldAct" type="button" aria-label="本世界互动" title="本世界互动">✨</button>
         <span id="qiHachi">小八：<span id="qiHachiTxt">准备中</span></span>
       </div>
-      <button id="viewCycleBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="视角：焦点全景">📷</button>
       <div id="viewPicker" role="menu" aria-label="选择视角">
         <button class="vpick-btn" data-view="fpv" type="button">视角 1</button>
         <button class="vpick-btn" data-view="roam" type="button">视角 2</button>
@@ -1434,7 +1433,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
       <div id="worldPop" role="menu" aria-label="切换世界">
         <button class="wpick-btn" data-world="home" data-proxy="mapHomeBtn" type="button">🏠 小屋</button>
         <button class="wpick-btn" data-world="snow" data-proxy="mapSnowBtn" type="button">🏔️ 北海道</button>
-        <button class="wpick-btn" data-world="mtn" data-proxy="mapMtnBtn" type="button">⛰️ 雪峰秘境</button>
+        <button class="wpick-btn" data-world="mtn" data-proxy="mapMtnBtn" type="button">⛰️ 雪峰</button>
         <button class="wpick-btn" data-world="moon" data-proxy="mapMoonBtn" type="button">🌕 月球</button>
       </div>
       <div id="worldActPop" role="group" aria-label="本世界互动">
@@ -1959,7 +1958,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
             { synth: 'wind', name: 'wind', gain: 0.028 }
           ]);
         } else if (currentMap === 'mountain') {
-          // 雪峰秘境：山谷风声打底（比雪原更空旷），温泉水声由距离驱动
+          // 雪峰：山谷风声打底（比雪原更空旷），温泉水声由距离驱动
           AudioMan.playAmbience('mtn', [
             { synth: 'wind', name: 'wind', gain: weatherMode === 'blizzard' ? 0.34 : (weatherMode === 'rain' ? 0.15 : 0.1) },
             { synth: 'water', name: 'bath', gain: 0 }
@@ -2120,7 +2119,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         var p = new THREE.Points(g, m); p.frustumCulled = false; scene.add(p);
         return p;
       }
-      var homeStarA = homeStarLayer(110, 4, 12345), homeStarB = homeStarLayer(170, 3, 98765); // round2：size 改设备像素（A 4px / B 3px），配 sizeAttenuation:false
+      var homeStarA = homeStarLayer(110, 2, 12345), homeStarB = homeStarLayer(170, 1.5, 98765); // FEEDBACK2-SKY：大亮点投诉——size 会再 ×devicePixelRatio，旧值 A 4px/B 3px 在高 DPR 手机上渲成约 11px/8px 的大白点；现 A 2px/B 1.5px，只留小星星，两层夜空都在
       function homeStarsTick(dt, t) { // 夜晚淡入、深夜加层、整体轻微闪烁；开关见 window.__hutSky
         var nk = THREE.MathUtils.clamp((weatherCur.moon || 0) / 0.6, 0, 1);
         var deepK = weatherMode === 'midnight' ? 1 : 0;
@@ -2980,23 +2979,10 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
       solid(6.48, 7.24, -0.52, -0.98); // 北扶手区（顶 0.77）：挡人
       solid(6.48, 7.24, 0.98, 1.92); // 南扶手区：挡人
 
-      /* ================= 第一阶段精装：隔断柜 / 传送门 / 茶几 / 天气（反馈轮-12：玻璃门+阳台已删） ================= */
-      // ---- 半高储物柜（床与书桌之间，沿纵深做隔断）----
-      var partition = new THREE.Group(); partition.position.set(1.05, 0, -4.7); room.add(partition);
-      box(partition, 0.46, 0.92, 1.6, M(0xc9a06a, 0.7), 0, 0.46, 0);
-      box(partition, 0.52, 0.05, 1.68, M(0x8a5a36, 0.65), 0, 0.95, 0); // 柜顶台面
-      box(partition, 0.03, 0.3, 0.62, M(0xa4713f, 0.7), -0.245, 0.62, -0.4); // 朝书桌侧的柜门饰板
-      box(partition, 0.03, 0.3, 0.62, M(0xa4713f, 0.7), -0.245, 0.62, 0.4);
-      box(partition, 0.03, 0.3, 0.62, M(0xa4713f, 0.7), 0.245, 0.62, -0.4);  // 朝床侧
-      box(partition, 0.03, 0.3, 0.62, M(0xa4713f, 0.7), 0.245, 0.62, 0.4);
-      // 柜顶小物：小绿植、两本书、收纳盒
-      cyl(partition, 0.07, 0.055, 0.11, 10, M(0xd96f4e, 0.85), 0, 1.03, -0.55);
-      sph(partition, 0.11, M(0x5da85f, 0.9), 0, 1.2, -0.55, 10, 8);
-      box(partition, 0.3, 0.05, 0.22, M(0xe4572e, 0.8), 0, 1.0, 0.05, 0.15);
-      box(partition, 0.26, 0.05, 0.2, M(0x56b4e9, 0.8), 0, 1.05, 0.05, -0.1);
-      box(partition, 0.3, 0.16, 0.3, M(0xffd166, 0.85), 0, 1.06, 0.55);
-      /* 反馈轮-16：隔断柜悬空抽屉已删除（抽屉盒整体外凸于柜面、关合仍悬空，见图7）；隔断柜体与柜顶小物保留。 */
-      solid(0.78, 1.32, -5.55, -3.85);
+      /* ================= 第一阶段精装：传送门 / 茶几 / 天气（反馈轮-12：玻璃门+阳台已删） ================= */
+      // FEEDBACK2-SKY：半高隔断柜（床与书桌之间，柜顶小绿植+两本书，见图2）整个删除——
+      // 柜体、两侧柜门饰板、柜顶小物与碰撞 solid(0.78,1.32,-5.55,-3.85) 一并清掉；
+      // 它不是躲猫猫藏点（不在 SPOTS 里），无需摘藏点；摆件槽位见 PLACED_SLOTS[0]（留空占位）。
 
       /* 反馈轮-12：小屋最右端外凸的玻璃门及其以外部分全部删除（玻璃推拉门 + 户外木阳台、
          栏杆、花盆、躺椅、边几、雨天水膜与阳台碰撞均已清掉；门洞提示与雨声联动见对应删除处）。
@@ -5092,11 +5078,11 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
            北海道：焦点 = 雪人广场 (8.2, 4.2) 与露天足汤 (24.2, 11.8) 的中点
              (16.2, 8)，y = snowFloorY + 1.2；机位 (16, 20, 36) 由南向北俯瞰，
              广场/观景台 (21.5, 6)/足汤同框，远景雪山在北（z 负向）；
-           雪峰：焦点 = 主峰 MTN5(10, -90, 顶 153) 与冰湖 MTN_LAKE(195, 49.5)
-             的视觉重心中点；y 取 max((顶高+湖水位)/2, 中点地形+6)——中点正处
-             主峰包络内（距主峰约 116 < 半径 300），地形本身可高达百米以上，
-             不加 max 兜底焦点会埋进山脊；机位 = 焦点 + (150, 95, 300)，东南
-             斜上方俯瞰，峰湖同框，距焦点约 348 < 全景拉远上限 1200；
+           雪峰：焦点 = 玩家当前位置（hachiG，胸口高度 +1.2），机位 = 玩家
+             南侧偏东 (+12, +14, +32)，约 36m 外向北望——玩家在前景中下部
+             清晰可见（约占帧高 5%），近处站台/登山道同框；主峰仰角太高，
+             进不了这帧（捏合拉远到 1200 可看全山）；玩家位置取不到时回退
+             到山脚站 (0, 180)；拉远上限仍是 1200；
            月球：焦点取营地一带 (2, moonHeight+6, 10)，机位 (4, 13, 42) 由南
              向北看：月球车 (10, 13)/出生坪 (1, 17)/躺椅 (0, -16)/纪念旗
              (15, -15.5) 在中下景，地球 (0, 32, -190) 在上景。
@@ -5113,13 +5099,25 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           return { pos: new THREE.Vector3(24, 19, 27), tgt: new THREE.Vector3(-2, 0.4, -3) };
         }
         if (map === 'mountain') {
-          if (typeof MTN5 !== 'undefined' && typeof MTN_LAKE !== 'undefined' &&
-              typeof MTN_LAKE.waterY !== 'undefined' && typeof mtnHeight === 'function') {
-            var mMidX = (MTN5.peakX + MTN_LAKE.x) / 2, mMidZ = (MTN5.peakZ + MTN_LAKE.z) / 2;
-            var mMidY = Math.max((MTN5.summitH + MTN_LAKE.waterY) / 2, mtnHeight(mMidX, mMidZ) + 6);
+          /* [MTN-BUG] 雪峰全景以玩家为中心（旧版取主峰/冰湖中点，机位离玩家
+             约 348m，1.5m 的角色只剩约 3px，全景里根本找不到自己——图6）。
+             机位在玩家南侧偏东 36m、高 14m 处向北望：玩家在前景中下部清
+             晰可见（约占帧高 5%），近处站台/登山道同框；主峰仰角太高进不
+             了这帧，捏合拉远可看全山。目标取玩家胸口高度。玩家位置取
+             hachiG（传送/切视角时已落位），取不到时回退到山脚站。 */
+          if (typeof hachiG !== 'undefined' && hachiG && hachiG.position && typeof mtnWalkY === 'function') {
+            var mPx = hachiG.position.x, mPz = hachiG.position.z;
+            var mPy = mtnWalkY(mPx, mPz);
             return {
-              pos: new THREE.Vector3(mMidX + 150, mMidY + 95, mMidZ + 300),
-              tgt: new THREE.Vector3(mMidX, mMidY, mMidZ)
+              pos: new THREE.Vector3(mPx + 12, mPy + 14, mPz + 32),
+              tgt: new THREE.Vector3(mPx, mPy + 1.2, mPz)
+            };
+          }
+          if (typeof mtnHeight === 'function') {
+            var mSy = mtnHeight(0, 180);
+            return {
+              pos: new THREE.Vector3(12, mSy + 14, 212),
+              tgt: new THREE.Vector3(0, mSy + 1.2, 180)
             };
           }
           return { pos: new THREE.Vector3(55, 55, 290), tgt: new THREE.Vector3(0, 45, 40) };
@@ -5552,7 +5550,11 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           hachiG.position.copy(HACHI_HOME);
           ddzGame.hachiAway = false;
         } else if (!pointInSolid(fpv.x, fpv.z, 0.3)) {
-          hachiG.position.set(fpv.x, 0, fpv.z);
+          // [MTN-BUG] 退出第一人称时小八落回脚下地面（旧值 y=0：小屋地面是 0
+          // 没事，雪峰站台地面 5.68、月球也有起伏，y=0 等于把人埋进地形/
+          // 月面，全景下只剩名牌飘在空处、模型看不见——图6）。fpvGroundY()
+          // 是各世界统一的脚下高度（地形/顶面取高者）。
+          hachiG.position.set(fpv.x, fpvGroundY(), fpv.z);
           hachiG.rotation.y = fpv.yaw + Math.PI;
         } else {
           hachiG.position.copy(HACHI_HOME);
@@ -5844,6 +5846,17 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           !(typeof chess3d !== 'undefined' && chess3d.active) &&
           !(typeof ddzGame !== 'undefined' && ddzGame && ddzGame.active) &&
           Math.hypot(-16.85 - px, 5.55 - pz) < 2.0) { // 反馈轮-14：躲猫猫靠近触发点随床边柜同移
+          return { label: '躲猫猫', act: function () { openSheet('hs'); } };
+        }
+        // FEEDBACK2-SKY: 躲猫猫靠近触发——走到吉伊床边大衣柜附近也出现，与乌萨奇床边柜同一套触发
+        // （label '躲猫猫' → openSheet('hs')，按钮样式与别的靠近触发一致）。
+        // 衣柜本身早已是藏点，接线已对上：开合注册点 regOpenable('衣柜', 2.3, -5.3)，
+        // 藏点 SPOTS 'wardrobe' hide (2.3,-5.72)；门能开、三面围挡+门洞动态封堵（pointInSolid 读 wardOpen.t）、
+        // 藏进去后门自动带上（hsPlayerPick）、躲在里面能自己开合柜门（count/seek 期 hidOpen 分支），故只补触发点。
+        if (typeof currentMap !== 'undefined' && currentMap === 'home' && !HS.active &&
+          !(typeof chess3d !== 'undefined' && chess3d.active) &&
+          !(typeof ddzGame !== 'undefined' && ddzGame && ddzGame.active) &&
+          Math.hypot(2.3 - px, -5.3 - pz) < 2.0) { // 衣柜门前（开合注册点），与 usagiCab 同半径 2.0
           return { label: '躲猫猫', act: function () { openSheet('hs'); } };
         }
         // 床铺：只剩叫醒（睡觉不再直接命令，改由生活模拟排班；叫醒条件见 shouldShowWake）
@@ -7369,7 +7382,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
          小车停在站台旁铁轨上。流程：招呼吉伊 → 他开心小跑过来跳上长椅
          坐好 → 玩家上车（自动切第一人称坐姿，漫游则坐上长椅）→ 发车：
          信号灯转绿、哐当声起，沿铁轨北上拐弯爬升驶入雪雾 → 无缝切换
-         到雪峰秘境山脚站。视觉 / 座位 / 镜头全程由 cartTick 同步驱动。 */
+         到雪峰山脚站。视觉 / 座位 / 镜头全程由 cartTick 同步驱动。 */
       var cartGrp = new THREE.Group(); snow.add(cartGrp);
       cartGrp.position.set(-21.7, 0.22, -2);
       // 车筐修平整：低矮平整的敞口车斗，与铁轨底盘比例协调，无突兀鼓壳
@@ -8012,9 +8025,9 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
          · 21000 颗着色器星点（全天均匀层 12000 + 银河带高密度核心层
            9000），带色温（冷蓝/纯白/暖金）、星等与异步闪烁相位；
          · 流星随机划过（望远镜模式下可切换为流星雨）。
-         makeSkyDome 为通用工厂，雪景与雪峰秘境各挂一个实例。 */
+         makeSkyDome 为通用工厂，雪景与雪峰各挂一个实例。 */
       var VG_FALLBACK = new THREE.Color(0x0b132b); // 梵高模式兜底夜空色（深靛蓝 #0b132b）：四场景共用，梵高开启时 scene.background 收敛到此色，穹顶万一缺帧也不露纯黑
-      function makeSkyDome() {
+      function makeSkyDome(fullStars) { // FEEDBACK2-SKY：fullStars=true 时星点层全包围（含下半球），只给小屋 homeVgSky 用；雪景/雪峰/月球不传，保持上半球
         var grp = new THREE.Group();
         var domeMat = new THREE.ShaderMaterial({
           side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
@@ -8222,7 +8235,10 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         vgDome.frustumCulled = false; vgDome.renderOrder = -1000;
         grp.add(vgDome);
         function starPoints(n, size, band) {
-          var pos = new Float32Array(n * 3), col = new Float32Array(n * 3), ph = new Float32Array(n), sz = new Float32Array(n);
+          // FEEDBACK2-SKY：fullStars 时下半球直接镜像复制上半球的星星（同数量、同大小、同色温、同闪烁相位），
+          // 总数翻倍、密度不变；俯视时地平线以下也有同样密度的星星。默认只盖上半球（yy 0.02~1.0）。
+          var total = fullStars ? n * 2 : n;
+          var pos = new Float32Array(total * 3), col = new Float32Array(total * 3), ph = new Float32Array(total), sz = new Float32Array(total);
           var bn = new THREE.Vector3(0.38, 0.46, 0.8).normalize();
           var tmp = new THREE.Vector3();
           for (var i = 0; i < n; i++) {
@@ -8242,6 +8258,12 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
             else { col[i * 3] = br * 0.95; col[i * 3 + 1] = br * 0.97; col[i * 3 + 2] = br; }
             ph[i] = Math.random() * 6.283;
             sz[i] = size * (0.6 + Math.random() * 0.9);
+            if (fullStars) { // 下半球镜像：y 取反，其余与上半球同一颗星完全相同
+              var j = i + n;
+              pos[j * 3] = tmp.x * R; pos[j * 3 + 1] = -tmp.y * R; pos[j * 3 + 2] = tmp.z * R;
+              col[j * 3] = col[i * 3]; col[j * 3 + 1] = col[i * 3 + 1]; col[j * 3 + 2] = col[i * 3 + 2];
+              ph[j] = ph[i]; sz[j] = sz[i];
+            }
           }
           var g = new THREE.BufferGeometry();
           g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -8485,7 +8507,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         if (Math.hypot(-21.7 - px, -2 - pz) < 2.7) {
           if (cartRide.riding) return { label: '轨道车行驶中…', act: function () { toast('小车正沿着铁轨，哐当哐当地爬向雪山深处'); } };
           if (!cartRide.jiyiOn) return { label: '招呼吉伊坐轨道车', act: function () { cartCallJiyi(); } };
-          if (!cartRide.playerOn) return { label: '上车 · 出发去雪峰秘境', act: function () { cartBoard(); } };
+          if (!cartRide.playerOn) return { label: '上车 · 出发去雪峰', act: function () { cartBoard(); } };
           return { label: '发车啦', act: function () { cartDepart(); } };
         }
         if (Math.hypot(1.0 - px, -10.2 - pz) < 1.9) return { label: cabinDoorOpen ? '关上木门' : '推开木门', act: function () { toggleCabinDoor(); } };
@@ -9229,9 +9251,9 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         splash.tick(dt);
       }
 
-      /* ================= 第 4 张地图：北海道·雪峰秘境（独立场景模块） =================
+      /* ================= 第 4 张地图：北海道·雪峰（独立场景模块） =================
          架构说明（按《高山地貌与攀登 Skill 规范》）：为保证手机端流畅，
-         雪峰秘境是与雪景/小屋并列的独立 THREE.Scene（同屏只渲染一张
+         雪峰是与雪景/小屋并列的独立 THREE.Scene（同屏只渲染一张
          地图），与北海道之间由轨道小车行驶 + 淡入淡出无缝衔接，
          状态（金币/背包/精力/天气/视角）全程保留；雪峰内部则完全连通：
          山脚站 ↔ 登山道 ↔ 半山温泉/冰洞 ↔ 山顶全程可步行，另有雪橇
@@ -10407,7 +10429,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         msolid(-2.7, 2.7, 178.3, 179.5); MTN_SOLIDS[MTN_SOLIDS.length - 1].topY = gy + 1.25; // PHYS2-R2-topY：候车长椅座面可跳上（组缩放 2.2：座面 gy+1.14、顶面 gy+1.25） /* PHYS2-R2-mtn-station-bench */
         [[-0.95], [0.95]].forEach(function (p) { box(g, 0.09, 0.45, 0.42, logDarkMat, p[0], 0.27, -0.5); });
         snowCap(g, 2.45, 0.52, 0, 0.6, -0.5);
-        var lb = makeLabel('雪峰秘境站', 1.7, '#f6f1e7', '#4a3d22'); lb.position.set(0, 1.9, 1.15); g.add(lb);
+        var lb = makeLabel('雪峰站', 1.7, '#f6f1e7', '#4a3d22'); lb.position.set(0, 1.9, 1.15); g.add(lb);
         /* 轨道尽头（与北海道小车同一条线的意象终点）——样条贴地重建：
            双轨与全部枕木共用同一组采样点（中心线 x=-3.55，z 从 26 到 36
            每 1.0 采样，y 取该点地形高度）：铁轨用圆柱逐段连接相邻采样点、
@@ -11570,7 +11592,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         if (Math.hypot(9 - px, 158 - pz) < 5.5) return { label: climbOn ? '吉伊正陪你爬山（取消）' : '邀请吉伊一起爬山', act: function () { toggleClimb(); } };
         return null;
       }
-      /* ================= 雪峰秘境雪橇摩托 Snowmobile（规范 snow-vehicles-physics） =================
+      /* ================= 雪峰雪橇摩托 Snowmobile（规范 snow-vehicles-physics） =================
          与北海道巡游车明显区分：流线车身 + 前部两片独立转向滑雪板 +
          后部驱动橡胶履带 + 车把仪表 + 车头大灯；停在山脚车站旁，沿山道
          高速驰骋、爬坡往返温泉/冰洞/观景台，双滑雪板犁出两道雪痕。 */
@@ -11663,7 +11685,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
          2.5 米处、朝向自己。只动 mtnVeh（雪峰唯一可驾驶载具）；缆车走固定
          索道不参与召回。驾驶中 / 缆车乘坐中 / 吉伊正跑来上车时不召回。 */
       function recallMtnVeh() {
-        if (currentMap !== 'mountain') { toast('回到雪峰秘境再召回载具吧'); return; }
+        if (currentMap !== 'mountain') { toast('回到雪峰再召回载具吧'); return; }
         if (mtnVeh.driving) { toast('正在驾驶雪橇摩托，不用召回'); return; }
         if (typeof cableRide !== 'undefined' && cableRide.riding) { toast('缆车乘坐中，先下车再召回吧'); return; }
         if (mtnVeh.invite) { mtnVeh.invite = false; toast('已取消吉伊的上车邀请，再点一次召回载具'); return; }
@@ -11821,6 +11843,12 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         if (nightK > 0.02) {
           var deepNight = weatherMode === 'midnight';
           mtnHemi.intensity *= (1 - nightK * (deepNight ? 0.72 : 0.4));
+          // [MTN-BUG] 深夜保底环境光：午夜半球光只剩约 0.0075，月光又只从
+          // 西北来，站台正北的陡坡南面实测月光夹角 dot -0.02~0.29，基本零
+          // 受光，第一人称看过去整面坡是均匀死黑（图5 采样 (29,30,34) 全
+          // 帧无纹理）。夜里把半球光托底到 0.12，背光雪面呈可读的深蓝，
+          // 月光面仍占主导，白天/黄昏不受影响。
+          mtnHemi.intensity = Math.max(mtnHemi.intensity, 0.12);
           mtnScene.background.lerp(new THREE.Color(deepNight ? 0x02040a : 0x0a1220), nightK * (deepNight ? 0.88 : 0.55));
         }
         mtnScene.fog.color.copy(mtnScene.background);
@@ -11940,6 +11968,19 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           camera.position.y = damp(camera.position.y, SUMMIT.y + 4.5, 5, dt);
           camera.position.z = damp(camera.position.z, -95.5, 5, dt);
           camera.lookAt(160, 500, -460);
+        }
+        // [MTN-BUG] 全景/自由视角下小八贴地/跟车（与月球 moonFxTick 同款）：
+        // 漫游时 y 由 updateRoam 跟随、第一人称由 updateFPV 跟随，全景下两
+        // 者都不跑，小八会冻在旧位置（缆车上 frozen 在半山腰、名牌飘在登山
+        // 道上空——图6）。乘坐时跟 rideLock，不乘坐时贴 mtnWalkY；泡温泉/
+        // 坐长椅/在缆车厢内/睡觉时不动，由各自逻辑驱动位置。
+        if (!fpv.on && worldView !== 'roam') {
+          if (typeof rideLock !== 'undefined' && rideLock.active) {
+            hachiG.position.set(rideLock.x, rideLock.y + 0.42, rideLock.z);
+            hachiG.rotation.y = rideLock.faceYaw;
+          } else if (!mtnVeh.driving && !sledRide.active && !(typeof cableRide !== 'undefined' && cableRide.riding) && !mtnSoak.sitting && !(typeof benchSitState !== 'undefined' && benchSitState.id) && !(typeof cableInCabin !== 'undefined' && cableInCabin) && !(typeof playerSleep !== 'undefined' && playerSleep.on)) {
+            hachiG.position.y = mtnWalkY(hachiG.position.x, hachiG.position.z);
+          }
         }
       }
       function mtnWarpSummit() {
@@ -13283,7 +13324,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
 
       /* ---------- 摆件摆放（回小屋） ---------- */
       var PLACED_SLOTS = [
-        { x: 1.05, y: 1.36, z: -4.7 },   // 隔断柜顶
+        null, // FEEDBACK2-SKY：隔断柜顶槽位已随柜子删除，留空占位（下标不动，旧存档不串位）
         { x: -0.7, y: 1.92, z: -5.82 },  // 书架顶
         { x: 6.28, y: 0.52, z: 0.55 },   // 茶几上
         { x: 3.97, y: 0.6, z: -5.12 }    // 床头柜上
@@ -13295,7 +13336,8 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         fanPlaced = null; lampLightPlaced = null;
         Object.keys(placedItems).forEach(function (id) {
           var slot = PLACED_SLOTS[placedItems[id]];
-          if (!slot || !PRODUCTS[id]) return;
+          if (!PRODUCTS[id]) return;
+          if (!slot) { delete placedItems[id]; return; } // FEEDBACK2-SKY：隔断柜顶槽位已删，旧存档里摆在那的东西放回背包（不悬空、不卡住）
           var obj = buildSample(id, 1.5);
           obj.position.set(slot.x, slot.y, slot.z);
           obj.rotation.y = Math.random() * 0.6 - 0.3;
@@ -13426,8 +13468,8 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           } else {
             var used = {}; Object.keys(placedItems).forEach(function (k) { used[placedItems[k]] = true; });
             var free = -1;
-            for (var si2 = 0; si2 < PLACED_SLOTS.length; si2++) if (!used[si2]) { free = si2; break; }
-            if (free < 0) { toast('能摆的位置满啦（隔断柜顶/书架顶/茶几/床头柜），先收起一件吧'); return; }
+            for (var si2 = 0; si2 < PLACED_SLOTS.length; si2++) if (!used[si2] && PLACED_SLOTS[si2]) { free = si2; break; } // FEEDBACK2-SKY：跳过已删的空槽位（null）
+            if (free < 0) { toast('能摆的位置满啦（书架顶/茶几/床头柜），先收起一件吧'); return; }
             placedItems[id] = free;
           }
           rebuildPlaced(); refreshBagUI(); saveGlobal(true);
@@ -13552,7 +13594,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         if (currentMap === 'mountain' && typeof mtnResetTransient === 'function') mtnResetTransient();
         if (currentMap === 'moon' && typeof moonResetTransient === 'function') moonResetTransient();
         AudioMan.sfx('whoosh');
-        $('fadeTxt').textContent = dest === 'snow' ? '前往北海道…' : (dest === 'mountain' ? '前往雪峰秘境…' : (dest === 'moon' ? '前往月球 · 边缘行者…' : '回到小屋…'));
+        $('fadeTxt').textContent = dest === 'snow' ? '前往北海道…' : (dest === 'mountain' ? '前往雪峰…' : (dest === 'moon' ? '前往月球 · 边缘行者…' : '回到小屋…'));
         $('fadeCover').classList.add('on');
         setTimeout(function () {
           var toSnow = dest === 'snow';
@@ -13598,7 +13640,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
             hachiG.position.set(-3, mtnHeight(-3, 182), 182); hachiG.rotation.y = Math.PI;
             mj.idle = 1.6;
             if (fpv.on) { fpv.x = -3; fpv.z = 182; fpv.yaw = Math.atan2(-(char.position.x - fpv.x), -(char.position.z - fpv.z)); fpv.yOff = mtnHeight(fpv.x, fpv.z); fpv.vy = 0; }
-            setBubble('到雪峰秘境啦！');
+            setBubble('到雪峰啦！');
           } else if (toMoon) {
             curState = 'wander'; phase = 'act'; subAction = 'idle';
             char.position.set(2.5, moonHeight(2.5, 14), 14); char.rotation.y = Math.PI;
@@ -13615,6 +13657,20 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           if (hachiPose === 'sit') hachiPose = 'stand';
           if (typeof benchStand === 'function') benchStand(true); // 传送时起身（长椅复位）
           prevCharPos.copy(char.position);
+          // [MTN-BUG] 传送即清旧世界情境键：updateContextUI 只在第一人称/
+          // 漫游每帧跑，全景/自由视角下不刷新，北海道的「招呼吉伊坐轨道车」
+          // 会残留到雪峰（图5）。传送时隐藏，下次进第一人称/漫游自动重算。
+          curCtxAct = null; curCtxAlt = null;
+          var __bi = $('btnInteract'), __bi2 = $('btnInteract2'), __bg = $('btnGreet');
+          if (__bi) __bi.style.display = 'none'; if (__bi2) __bi2.style.display = 'none'; if (__bg) __bg.style.display = 'none';
+          if (toMtn) {
+            // [MTN-BUG] 进雪峰强制回全景：上一世界的第一人称/漫游会把相机
+            // 留在站台 eye-level，深夜正对无光陡坡就是图5 的黑屏；进雪峰第
+            // 一眼必须是能看到自己的全景，进来后再切 1/2 视角随意。
+            if (fpv.on) exitFPV();
+            if (worldView === 'roam') exitRoam();
+            worldView = 'home'; setViewChip();
+          }
           if (!fpv.on && worldView !== 'roam') {
             followMode = false; controls.autoRotate = false; camMode = 'tween'; controls.enabled = false;
             // 全景拉远上限按新世界同步（currentMap 已切换）：雪峰 1200 / 月球 250 / 其余 52
@@ -13635,7 +13691,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
             $('fadeCover').classList.remove('on');
             teleportBusy = false;
             if (toSnow) { toast('来到北海道啦：沿雪中小径逛逛站台、木屋、广场和足汤吧'); speak('北海道的雪，我来啦！', 'happy'); }
-            else if (toMtn) { toast('来到雪峰秘境：从山脚站沿登山道一路爬上山顶，泡温泉、敲祈愿钟、坐雪橇滑下来'); speak('好高的雪山！一起爬到山顶去！', 'happy'); }
+            else if (toMtn) { toast('来到雪峰：从山脚站沿登山道一路爬上山顶，泡温泉、敲祈愿钟、坐雪橇滑下来'); speak('好高的雪山！一起爬到山顶去！', 'happy'); }
             else if (toMoon) { toast('来到月球：低重力一蹦一跳，去躺椅看地球、开月球车兜风还能升空飞行吧'); speak('月球！我们真的到月球啦！', 'happy'); }
             else toast('回到小屋啦，买的东西都在背包里');
           }, 380);
@@ -15331,7 +15387,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           // MOON-9 小屋梵高：与北海道/雪峰同款阻尼淡入；只在小屋分支跑。
           // 夜空星点仍由 homeStarA/B 负责，穹顶只在梵高开启时 tick（nightK 传
           // 0：不带星河/流星，只出梵高油画层 + 其自带星点），关闭全程隐藏。
-          if (!homeVgSky) { homeVgSky = makeSkyDome(); scene.add(homeVgSky.group); homeVgSky.group.visible = false; } // 懒建：首帧 tick 时建（此时 flakeTexSoft 等已就绪），不占首屏
+          if (!homeVgSky) { homeVgSky = makeSkyDome(true); scene.add(homeVgSky.group); homeVgSky.group.visible = false; } // FEEDBACK2-SKY：小屋梵高穹顶传 true，星星全包围（含下半球）；懒建：首帧 tick 时建（此时 flakeTexSoft 等已就绪），不占首屏
           vgKCur = damp(vgKCur, vgMode ? 1 : 0, 1.8, dt);
           homeVgSky.group.visible = vgKCur > 0.004;
           if (homeVgSky.group.visible) homeVgSky.tick(dt, t, 0, weatherMode === 'midnight' ? 1 : 0, false, vgKCur);
@@ -15820,7 +15876,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
   function clickId(id) { var el = $(id); if (el) el.click(); }
   function q1(sel) { return document.querySelector(sel); }
 
-  /* ---------- Round2 右下视角选择器：直接点选（反馈轮：已移到右上角小摄像头 + 下方竖列表） ----------
+  /* ---------- Round2 右下视角选择器：直接点选（反馈2轮：已移到左上第二排微图标栏首位 👁 + 下方竖列表，右上角留白） ----------
      机位/焦点计算仍由主脚本 setWorldView(v) 负责（v: home/free/fpv/roam；视角 3 全景瞬达走 window.__snapHomeView，
      经 .view-chip[data-view] 转发）；这里只做选择器 UI 与状态跟随。
      状态以主脚本 setViewChip() 在 .view-chip 上维护的 .active 为准，绝不自己
@@ -15836,12 +15892,12 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
      手持道具本身的逻辑（heldMini / 递给吉伊）在主脚本里原样保留，未动）。 */
   function syncViewPicker() {
     var v = activeView();
-    if (viewBtn) { viewBtn.textContent = '📷'; viewBtn.setAttribute('aria-label', '视角：' + VIEW_LABELS[v]); } // 右上角只剩一个小摄像头图标
+    if (viewBtn) { viewBtn.textContent = '👁'; viewBtn.setAttribute('aria-label', '视角：' + VIEW_LABELS[v]); } // 左上第二排首位只有一个 👁 图标（与拍照 📷 区分）
     document.querySelectorAll('#viewPicker .vpick-btn').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-view') === v);
     });
   }
-  function closeViewPicker() { if (viewPicker) viewPicker.classList.remove('open'); if (viewBtn) viewBtn.setAttribute('aria-expanded', 'false'); document.body.classList.remove('view-picker-open'); }
+  function closeViewPicker() { if (viewPicker) viewPicker.classList.remove('open'); if (viewBtn) viewBtn.setAttribute('aria-expanded', 'false'); }
 
   /* ---------- 开始界面：进度条 + 进入世界 ---------- */
   var bar = $('startBar'), barWrap = $('startBarWrap'), entered = false, prog = 0;
@@ -15864,7 +15920,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
   function worldName() {
     var b = document.body;
     if (b.classList.contains('insnow')) return '北海道';
-    if (b.classList.contains('inmtn')) return '雪峰秘境';
+    if (b.classList.contains('inmtn')) return '雪峰';
     if (b.classList.contains('inmoon')) return '月球';
     return '小屋';
   }
@@ -15942,12 +15998,11 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
 
   /* Round2 纠正：左下「互动 ▴」入口已删除，角色动作随生活模拟、游戏走靠近触发。 */
 
-  /* ---------- 右上视角选择器：点摄像头展开，直接点选 ---------- */
+  /* ---------- 左上视角选择器：点 👁 展开，直接点选 ---------- */
   viewBtn.addEventListener('click', function (e) {
     e.stopPropagation();
     closeWorldPop(); closeWorldActPop();
     if (viewPicker) viewPicker.classList.toggle('open');
-    document.body.classList.toggle('view-picker-open', !!(viewPicker && viewPicker.classList.contains('open'))); // 列表展开时暂藏右上角叫醒小键，防重叠
     if (viewBtn) viewBtn.setAttribute('aria-expanded', viewPicker && viewPicker.classList.contains('open') ? 'true' : 'false');
     syncViewPicker();
   });
