@@ -31,10 +31,10 @@ jobs:
       - name: Sync web assets
         run: npx cap sync android
 
-      - name: Patch AndroidManifest - native landscape + hardware accel + fullscreen
+      - name: Patch AndroidManifest - native landscape + hardware accel + fullscreen + cutout
         run: |
           python3 - <<'PYEOF'
-          import re, sys
+          import os, re, sys
           p = 'android/app/src/main/AndroidManifest.xml'
           s = open(p, encoding='utf-8').read()
           # 1) <application>: hardware acceleration on
@@ -54,10 +54,184 @@ jobs:
           s = s2
           if 'fullSensor' not in s:
               print('ERROR: screenOrientation patch did not apply'); sys.exit(1)
+          # 4) MainActivity: let content extend into the display cutout (short edges).
+          #    This is the primary fix for the grey bar beside the front camera:
+          #    without it the system letterboxes the app away from the cutout area
+          #    in landscape, leaving an unpainted strip. shortEdges (not "always")
+          #    only extends into the cutout on the short edges (landscape sides),
+          #    so portrait behaviour is unchanged.
+          def add_cutout(m):
+              tag = m.group(0)
+              if 'windowLayoutInDisplayCutoutMode' in tag:
+                  return tag
+              return tag.replace('<activity', '<activity android:windowLayoutInDisplayCutoutMode="shortEdges"', 1)
+          s2, n = re.subn(r'<activity\b[^>]*?android:name="\.MainActivity".*?>', add_cutout, s, count=1, flags=re.S)
+          if n == 0:
+              print('ERROR: MainActivity <activity> tag not found for cutout patch'); sys.exit(1)
+          s = s2
+          if 'windowLayoutInDisplayCutoutMode="shortEdges"' not in s:
+              print('ERROR: cutout patch did not apply'); sys.exit(1)
           open(p, 'w', encoding='utf-8').write(s)
           print('Manifest patched OK')
+          # 5) styles.xml fallback: same cutout mode on the App theme, in case the
+          #    Capacitor template moves the attribute to the theme instead of the
+          #    <activity> tag. Existence-checked: if styles.xml / the style block
+          #    is absent this only warns -- the manifest <activity> patch above is
+          #    the authoritative path and already verified, so a missing theme file
+          #    must not fail the build.
+          def patch_styles(item_xml, item_name):
+              sp = 'android/app/src/main/res/values/styles.xml'
+              if not os.path.exists(sp):
+                  print('WARN: styles.xml not found, skipping styles patch for ' + item_name)
+                  return False
+              t = open(sp, encoding='utf-8').read()
+              if item_name in t:
+                  print('styles.xml already has ' + item_name + ', skipping')
+                  return True
+              m = re.search(r'(<style\s+name="AppTheme"[^>]*>)(.*?)(</style>)', t, flags=re.S)
+              if not m:
+                  m = re.search(r'(<style\s+name="AppTheme\.NoActionBar"[^>]*>)(.*?)(</style>)', t, flags=re.S)
+              if not m:
+                  m = re.search(r'(<style\b[^>]*>)(.*?)(</style>)', t, flags=re.S)
+              if not m:
+                  print('WARN: no <style> block found in styles.xml, skipping ' + item_name)
+                  return False
+              t = t[:m.start()] + m.group(1) + '\n        ' + item_xml + m.group(2) + m.group(3) + t[m.end():]
+              open(sp, 'w', encoding='utf-8').write(t)
+              print('styles.xml patched OK: ' + item_name)
+              return True
+          patch_styles('<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>', 'windowLayoutInDisplayCutoutMode')
           PYEOF
-          grep -E 'hardwareAccelerated|fullSensor|android:theme' android/app/src/main/AndroidManifest.xml
+          grep -E 'hardwareAccelerated|fullSensor|android:theme|windowLayoutInDisplayCutoutMode' android/app/src/main/AndroidManifest.xml
+          if [ -f android/app/src/main/res/values/styles.xml ]; then grep -E 'windowLayoutInDisplayCutoutMode' android/app/src/main/res/values/styles.xml || echo 'styles.xml: cutout item not present (manifest path is authoritative)'; fi
+
+      - name: Patch MainActivity - immersive sticky fullscreen
+        run: |
+          python3 - <<'PYEOF'
+          import glob, os, re, sys
+          # --- Locate MainActivity.java by glob, never a hardcoded package path ---
+          # (package is com.myspace.snowworld.land today, but the template / appId
+          #  may change; the glob follows whatever `npx cap add android` generated.)
+          paths = sorted(glob.glob('android/app/src/main/java/**/MainActivity.java', recursive=True))
+          if not paths:
+              print('ERROR: MainActivity.java not found under android/app/src/main/java/'); sys.exit(1)
+          if len(paths) > 1:
+              print('WARN: multiple MainActivity.java found, patching first: ' + str(paths))
+          p = paths[0]
+          print('Patching ' + p)
+          s = open(p, encoding='utf-8').read()
+          # --- Imports (WindowInsetsControllerCompat needs androidx.core) ---
+          def ensure_import(stmt):
+              global s
+              if stmt not in s:
+                  m = re.search(r'^package\s+[^;]+;\s*\n', s, flags=re.M)
+                  if not m:
+                      print('ERROR: package line not found in MainActivity.java'); sys.exit(1)
+                  s = s[:m.end()] + stmt + '\n' + s[m.end():]
+          ensure_import('import android.os.Bundle;')
+          ensure_import('import androidx.core.view.WindowInsetsCompat;')
+          ensure_import('import androidx.core.view.WindowInsetsControllerCompat;')
+          # --- Insert a method before the final closing brace of the class ---
+          def insert_method(code):
+              global s
+              stripped = s.rstrip()
+              if not stripped.endswith('}'):
+                  print('ERROR: MainActivity.java does not end with a closing brace'); sys.exit(1)
+              s = stripped[:-1].rstrip() + '\n\n' + code + '}\n'
+          # --- Helper: hide all system bars, transient-on-swipe ---
+          # BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE: a swipe from the edge shows
+          # the bars briefly, then they auto-hide again -- the user can still
+          # reach the system UI, but it never stays on screen over the 3D view.
+          if 'hideSystemBars' not in s:
+              insert_method("    private void hideSystemBars() {\n"
+                            "        WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());\n"
+                            "        controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);\n"
+                            "        controller.hide(WindowInsetsCompat.Type.systemBars());\n"
+                            "    }\n")
+          # --- onCreate: hide bars at launch ---
+          # Capacitor 6 template MainActivity usually has NO onCreate (it just
+          # extends BridgeActivity), so create one if absent; if one exists,
+          # inject the call right after super.onCreate(...).
+          if 'void onCreate' not in s:
+              insert_method("    @Override\n"
+                            "    protected void onCreate(Bundle savedInstanceState) {\n"
+                            "        super.onCreate(savedInstanceState);\n"
+                            "        hideSystemBars();\n"
+                            "    }\n")
+          elif not re.search(r'super\.onCreate\([^)]*\);\s*\n\s*hideSystemBars\(\);', s):
+              m = re.search(r'(super\.onCreate\([^)]*\);\s*\n)', s)
+              if not m:
+                  print('ERROR: onCreate found but super.onCreate(...) call not found'); sys.exit(1)
+              s = s[:m.end()] + '        hideSystemBars();\n' + s[m.end():]
+          # --- onWindowFocusChanged: re-hide whenever focus returns ---
+          # onCreate alone is not enough: a swipe gesture, a dialog, rotation
+          # or switching apps can bring the status/nav bars back and they then
+          # stay. Re-applying on focus gain is the standard re-arm.
+          if 'void onWindowFocusChanged' not in s:
+              insert_method("    @Override\n"
+                            "    public void onWindowFocusChanged(boolean hasFocus) {\n"
+                            "        super.onWindowFocusChanged(hasFocus);\n"
+                            "        if (hasFocus) {\n"
+                            "            hideSystemBars();\n"
+                            "        }\n"
+                            "    }\n")
+          elif not re.search(r'super\.onWindowFocusChanged\([^)]*\);\s*\n\s*if\s*\(hasFocus\)\s*\{\s*\n\s*hideSystemBars\(\);', s):
+              m = re.search(r'(super\.onWindowFocusChanged\([^)]*\);\s*\n)', s)
+              if m:
+                  s = s[:m.end()] + '        if (hasFocus) {\n            hideSystemBars();\n        }\n' + s[m.end():]
+              else:
+                  m2 = re.search(r'(void onWindowFocusChanged\([^)]*\)\s*\{\s*\n)', s)
+                  if not m2:
+                      print('ERROR: onWindowFocusChanged found but its body start not found'); sys.exit(1)
+                  s = s[:m2.end()] + '        if (hasFocus) {\n            hideSystemBars();\n        }\n' + s[m2.end():]
+          # --- onResume: re-hide after rotation / returning to the app ---
+          # Round2: rotation recreates the activity and the status bar can
+          # linger after the orientation change; onWindowFocusChanged does
+          # not always fire on rotate, so re-apply here too.
+          if 'void onResume' not in s:
+              insert_method("    @Override\n"
+                            "    protected void onResume() {\n"
+                            "        super.onResume();\n"
+                            "        hideSystemBars();\n"
+                            "    }\n")
+          elif not re.search(r'super\.onResume\(\);\s*\n\s*hideSystemBars\(\);', s):
+              m = re.search(r'(super\.onResume\(\);\s*\n)', s)
+              if not m:
+                  print('ERROR: onResume found but super.onResume() call not found'); sys.exit(1)
+              s = s[:m.end()] + '        hideSystemBars();\n' + s[m.end():]
+          if 'hideSystemBars' not in s or 'WindowInsetsControllerCompat' not in s or 'onWindowFocusChanged' not in s or 'onResume' not in s:
+              print('ERROR: immersive patch did not apply'); sys.exit(1)
+          open(p, 'w', encoding='utf-8').write(s)
+          print('MainActivity.java patched OK')
+          # --- styles.xml: windowFullscreen theme flag (belt-and-braces) ---
+          # The manifest already applies Theme.NoTitleBar.Fullscreen, so this
+          # is a fallback for templates that keep the AppTheme; existence-
+          # checked and non-fatal if the file/style is absent.
+          def patch_styles(item_xml, item_name):
+              sp = 'android/app/src/main/res/values/styles.xml'
+              if not os.path.exists(sp):
+                  print('WARN: styles.xml not found, skipping styles patch for ' + item_name)
+                  return False
+              t = open(sp, encoding='utf-8').read()
+              if item_name in t:
+                  print('styles.xml already has ' + item_name + ', skipping')
+                  return True
+              m = re.search(r'(<style\s+name="AppTheme"[^>]*>)(.*?)(</style>)', t, flags=re.S)
+              if not m:
+                  m = re.search(r'(<style\s+name="AppTheme\.NoActionBar"[^>]*>)(.*?)(</style>)', t, flags=re.S)
+              if not m:
+                  m = re.search(r'(<style\b[^>]*>)(.*?)(</style>)', t, flags=re.S)
+              if not m:
+                  print('WARN: no <style> block found in styles.xml, skipping ' + item_name)
+                  return False
+              t = t[:m.start()] + m.group(1) + '\n        ' + item_xml + m.group(2) + m.group(3) + t[m.end():]
+              open(sp, 'w', encoding='utf-8').write(t)
+              print('styles.xml patched OK: ' + item_name)
+              return True
+          patch_styles('<item name="android:windowFullscreen">true</item>', 'windowFullscreen')
+          PYEOF
+          grep -E 'hideSystemBars|WindowInsetsControllerCompat|onWindowFocusChanged|onResume' android/app/src/main/java/com/myspace/snowworld/land/MainActivity.java 2>/dev/null || grep -rE 'hideSystemBars|WindowInsetsControllerCompat|onWindowFocusChanged|onResume' android/app/src/main/java/ --include=MainActivity.java
+          if [ -f android/app/src/main/res/values/styles.xml ]; then grep -E 'windowFullscreen' android/app/src/main/res/values/styles.xml || echo 'styles.xml: windowFullscreen item not present (manifest Fullscreen theme is authoritative)'; fi
 
       - name: Build debug APK
         working-directory: android
