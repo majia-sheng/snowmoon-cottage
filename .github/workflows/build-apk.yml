@@ -41,7 +41,20 @@ jobs:
           if 'android:hardwareAccelerated' not in s:
               s = s.replace('<application', '<application android:hardwareAccelerated="true"', 1)
           # 2) <application>: fullscreen theme (no title bar / no status bar over the 3D view)
-          s = s.replace('android:theme="@style/AppTheme"', 'android:theme="@android:style/Theme.NoTitleBar.Fullscreen"')
+          #    NOTE: this only sets the *application* theme. MainActivity carries its
+          #    own android:theme (@style/AppTheme.NoActionBarLaunch in the Capacitor 6
+          #    template), which overrides the application theme -- so this replace
+          #    alone NEVER reaches the activity. The real theme fix is patch_styles_file()
+          #    in step 5, which targets the activity's own theme. This step stays as
+          #    a secondary fallback, but now FAILS loudly if the template no longer
+          #    contains the expected application theme (previously a silent no-op).
+          #    Idempotent: an already-applied Fullscreen theme counts as success.
+          if 'android:theme="@android:style/Theme.NoTitleBar.Fullscreen"' in s:
+              pass
+          elif s.count('android:theme="@style/AppTheme"') == 0:
+              print('ERROR: application android:theme="@style/AppTheme" not found -- template changed?'); sys.exit(1)
+          else:
+              s = s.replace('android:theme="@style/AppTheme"', 'android:theme="@android:style/Theme.NoTitleBar.Fullscreen"')
           # 3) MainActivity: native full-sensor window (portrait and landscape both native, no CSS-rotation container)
           def add_orientation(m):
               tag = m.group(0)
@@ -71,39 +84,82 @@ jobs:
           s = s2
           if 'windowLayoutInDisplayCutoutMode="shortEdges"' not in s:
               print('ERROR: cutout patch did not apply'); sys.exit(1)
+          # Log MainActivity's own theme: it overrides the application theme and
+          # is the theme step 5 must patch (see the root-cause note there).
+          _tag = re.search(r'<activity\b[^>]*?android:name="\.MainActivity".*?>', s, flags=re.S)
+          _tm = re.search(r'android:theme="([^"]+)"', _tag.group(0)) if _tag else None
+          print('MainActivity theme: ' + (_tm.group(1) if _tm else 'NOT FOUND'))
           open(p, 'w', encoding='utf-8').write(s)
           print('Manifest patched OK')
-          # 5) styles.xml fallback: same cutout mode on the App theme, in case the
-          #    Capacitor template moves the attribute to the theme instead of the
-          #    <activity> tag. Existence-checked: if styles.xml / the style block
-          #    is absent this only warns -- the manifest <activity> patch above is
-          #    the authoritative path and already verified, so a missing theme file
-          #    must not fail the build.
-          def patch_styles(item_xml, item_name):
-              sp = 'android/app/src/main/res/values/styles.xml'
+          # 5) styles.xml: cutout mode + pure-black window background on the
+          #    ACTIVITY's own theme.
+          #    ROOT CAUSE (why the grey bar survived the earlier rounds): the old
+          #    patch_styles() searched for <style name="AppTheme"> FIRST and
+          #    patched only that first match. But in the Capacitor 6 template
+          #    MainActivity's theme is @style/AppTheme.NoActionBarLaunch, whose
+          #    parent is Theme.SplashScreen -- it does NOT inherit from AppTheme
+          #    at all. So the cutout item injected into AppTheme never reached
+          #    the activity, and the strip beside the front camera kept showing
+          #    the launch theme's background (grey). The manifest <activity>
+          #    attribute (step 4) only *permits* the window into the cutout; it
+          #    does not make the WebView lay out there (that needs the
+          #    MainActivity runtime patch in the next step).
+          #    Fix: patch the activity theme FIRST, then the other two themes as
+          #    belt-and-braces, in values/ AND in values-v28 / values-v30 when
+          #    those files exist in the generated project. The cutout item MUST
+          #    end up inside AppTheme.NoActionBarLaunch in values/styles.xml,
+          #    otherwise the build FAILS -- no silent skip.
+          def patch_styles_file(sp, items):
+              # items: list of (item_xml, item_name). Returns True if every item
+              # ended up inside AppTheme.NoActionBarLaunch, False if that style
+              # is missing/unpatched, None if the file does not exist.
               if not os.path.exists(sp):
-                  print('WARN: styles.xml not found, skipping styles patch for ' + item_name)
-                  return False
+                  print('WARN: ' + sp + ' not found, skipping')
+                  return None
               t = open(sp, encoding='utf-8').read()
-              if item_name in t:
-                  print('styles.xml already has ' + item_name + ', skipping')
-                  return True
-              m = re.search(r'(<style\s+name="AppTheme"[^>]*>)(.*?)(</style>)', t, flags=re.S)
-              if not m:
-                  m = re.search(r'(<style\s+name="AppTheme\.NoActionBar"[^>]*>)(.*?)(</style>)', t, flags=re.S)
-              if not m:
-                  m = re.search(r'(<style\b[^>]*>)(.*?)(</style>)', t, flags=re.S)
-              if not m:
-                  print('WARN: no <style> block found in styles.xml, skipping ' + item_name)
-                  return False
-              t = t[:m.start()] + m.group(1) + '\n        ' + item_xml + m.group(2) + m.group(3) + t[m.end():]
+              targets = ['AppTheme.NoActionBarLaunch', 'AppTheme.NoActionBar', 'AppTheme']
+              for item_xml, item_name in items:
+                  for name in targets:
+                      m = re.search(r'(<style\s+name="' + re.escape(name) + r'"[^>]*>)(.*?)(</style>)', t, flags=re.S)
+                      if not m:
+                          continue
+                      body = m.group(2)
+                      if item_name == 'windowBackground':
+                          m2 = re.search(r'<item\s+name="android:windowBackground">([^<]*)</item>', body)
+                          if m2 and m2.group(1).strip() == '#000000':
+                              continue
+                          if m2:
+                              body = body[:m2.start()] + item_xml + body[m2.end():]
+                              t = t[:m.start()] + m.group(1) + body + m.group(3) + t[m.end():]
+                              continue
+                      if item_name in body:
+                          continue
+                      t = t[:m.start()] + m.group(1) + '\n        ' + item_xml + body + m.group(3) + t[m.end():]
               open(sp, 'w', encoding='utf-8').write(t)
-              print('styles.xml patched OK: ' + item_name)
-              return True
-          patch_styles('<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>', 'windowLayoutInDisplayCutoutMode')
+              t2 = open(sp, encoding='utf-8').read()
+              m = re.search(r'<style\s+name="AppTheme\.NoActionBarLaunch"[^>]*>(.*?)</style>', t2, flags=re.S)
+              ok = bool(m) and all(item_name in m.group(1) for _, item_name in items)
+              print(sp + ': AppTheme.NoActionBarLaunch patch ' + ('OK' if ok else 'FAILED'))
+              return ok
+          _style_items = [
+              ('<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>', 'windowLayoutInDisplayCutoutMode'),
+              ('<item name="android:windowBackground">#000000</item>', 'windowBackground'),
+          ]
+          _ok = patch_styles_file('android/app/src/main/res/values/styles.xml', _style_items)
+          if _ok is None:
+              print('ERROR: android/app/src/main/res/values/styles.xml not found in generated project'); sys.exit(1)
+          if not _ok:
+              print('ERROR: styles.xml patch did not land in AppTheme.NoActionBarLaunch'); sys.exit(1)
+          # values-v28 / values-v30: same patch when the generated project has them.
+          for _v in ('values-v28', 'values-v30'):
+              _p = 'android/app/src/main/res/' + _v + '/styles.xml'
+              if os.path.exists(_p):
+                  if patch_styles_file(_p, _style_items) is False:
+                      print('ERROR: ' + _p + ' patch did not land in AppTheme.NoActionBarLaunch'); sys.exit(1)
           PYEOF
           grep -E 'hardwareAccelerated|fullSensor|android:theme|windowLayoutInDisplayCutoutMode' android/app/src/main/AndroidManifest.xml
-          if [ -f android/app/src/main/res/values/styles.xml ]; then grep -E 'windowLayoutInDisplayCutoutMode' android/app/src/main/res/values/styles.xml || echo 'styles.xml: cutout item not present (manifest path is authoritative)'; fi
+          grep -A8 'name="AppTheme.NoActionBarLaunch"' android/app/src/main/res/values/styles.xml | grep -E 'windowLayoutInDisplayCutoutMode|windowBackground' || { echo 'ERROR: styles.xml AppTheme.NoActionBarLaunch missing cutout/background items'; exit 1; }
+          for v in values-v28 values-v30; do if [ -f "android/app/src/main/res/$v/styles.xml" ]; then grep -A8 'name="AppTheme.NoActionBarLaunch"' "android/app/src/main/res/$v/styles.xml" | grep -E 'windowLayoutInDisplayCutoutMode|windowBackground' || { echo "ERROR: $v/styles.xml AppTheme.NoActionBarLaunch missing items"; exit 1; }; fi; done
 
       - name: Patch MainActivity - immersive sticky fullscreen
         run: |
@@ -129,6 +185,10 @@ jobs:
                       print('ERROR: package line not found in MainActivity.java'); sys.exit(1)
                   s = s[:m.end()] + stmt + '\n' + s[m.end():]
           ensure_import('import android.os.Bundle;')
+          ensure_import('import android.os.Build;')
+          ensure_import('import android.view.View;')
+          ensure_import('import android.view.WindowManager;')
+          ensure_import('import androidx.core.view.WindowCompat;')
           ensure_import('import androidx.core.view.WindowInsetsCompat;')
           ensure_import('import androidx.core.view.WindowInsetsControllerCompat;')
           # --- Insert a method before the final closing brace of the class ---
@@ -148,6 +208,30 @@ jobs:
                             "        controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);\n"
                             "        controller.hide(WindowInsetsCompat.Type.systemBars());\n"
                             "    }\n")
+          # --- Helper: cutout + edge-to-edge layout (feed2) ---
+          # The manifest <activity> cutout attribute only *permits* the window
+          # into the cutout; the decor view still insets the content (WebView)
+          # by the cutout safe-inset unless the window opts out of fitting
+          # system windows. That inset is the grey strip beside the front
+          # camera: the WebView starts right of it and the strip shows the
+          # theme window background. setDecorFitsSystemWindows(false) lets the
+          # WebView lay out under the cutout; the runtime cutout mode re-asserts
+          # SHORT_EDGES (rotation / re-entry can drop the manifest value).
+          if 'applyCutoutAndEdgeToEdge' not in s:
+              insert_method("    private void applyCutoutAndEdgeToEdge() {\n"
+                            "        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {\n"
+                            "            WindowManager.LayoutParams lp = getWindow().getAttributes();\n"
+                            "            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;\n"
+                            "            getWindow().setAttributes(lp);\n"
+                            "        }\n"
+                            "        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);\n"
+                            "        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {\n"
+                            "            getWindow().getDecorView().setSystemUiVisibility(\n"
+                            "                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE\n"
+                            "                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN\n"
+                            "                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);\n"
+                            "        }\n"
+                            "    }\n")
           # --- onCreate: hide bars at launch ---
           # Capacitor 6 template MainActivity usually has NO onCreate (it just
           # extends BridgeActivity), so create one if absent; if one exists,
@@ -157,12 +241,21 @@ jobs:
                             "    protected void onCreate(Bundle savedInstanceState) {\n"
                             "        super.onCreate(savedInstanceState);\n"
                             "        hideSystemBars();\n"
+                            "        applyCutoutAndEdgeToEdge();\n"
                             "    }\n")
           elif not re.search(r'super\.onCreate\([^)]*\);\s*\n\s*hideSystemBars\(\);', s):
               m = re.search(r'(super\.onCreate\([^)]*\);\s*\n)', s)
               if not m:
                   print('ERROR: onCreate found but super.onCreate(...) call not found'); sys.exit(1)
               s = s[:m.end()] + '        hideSystemBars();\n' + s[m.end():]
+          # onCreate (existing): apply cutout + edge-to-edge too, right after
+          # super.onCreate(...) -- unless already present (possibly after a
+          # hideSystemBars() line the block above just inserted).
+          if not re.search(r'super\.onCreate\([^)]*\);\s*\n(\s*hideSystemBars\(\);\s*\n)?\s*applyCutoutAndEdgeToEdge\(\);', s):
+              m = re.search(r'(super\.onCreate\([^)]*\);\s*\n)', s)
+              if not m:
+                  print('ERROR: onCreate found but super.onCreate(...) call not found for cutout patch'); sys.exit(1)
+              s = s[:m.end()] + '        applyCutoutAndEdgeToEdge();\n' + s[m.end():]
           # --- onWindowFocusChanged: re-hide whenever focus returns ---
           # onCreate alone is not enough: a swipe gesture, a dialog, rotation
           # or switching apps can bring the status/nav bars back and they then
@@ -193,45 +286,80 @@ jobs:
                             "    public void onResume() {\n"
                             "        super.onResume();\n"
                             "        hideSystemBars();\n"
+                            "        applyCutoutAndEdgeToEdge();\n"
                             "    }\n")
           elif not re.search(r'super\.onResume\(\);\s*\n\s*hideSystemBars\(\);', s):
               m = re.search(r'(super\.onResume\(\);\s*\n)', s)
               if not m:
                   print('ERROR: onResume found but super.onResume() call not found'); sys.exit(1)
               s = s[:m.end()] + '        hideSystemBars();\n' + s[m.end():]
-          if 'hideSystemBars' not in s or 'WindowInsetsControllerCompat' not in s or 'onWindowFocusChanged' not in s or 'onResume' not in s:
-              print('ERROR: immersive patch did not apply'); sys.exit(1)
+          # onResume (existing): re-apply cutout + edge-to-edge after rotation /
+          # returning to the app -- same injection point as hideSystemBars().
+          if not re.search(r'super\.onResume\(\);\s*\n(\s*hideSystemBars\(\);\s*\n)?\s*applyCutoutAndEdgeToEdge\(\);', s):
+              m = re.search(r'(super\.onResume\(\);\s*\n)', s)
+              if not m:
+                  print('ERROR: onResume found but super.onResume() call not found for cutout patch'); sys.exit(1)
+              s = s[:m.end()] + '        applyCutoutAndEdgeToEdge();\n' + s[m.end():]
+          if 'hideSystemBars' not in s or 'WindowInsetsControllerCompat' not in s or 'onWindowFocusChanged' not in s or 'onResume' not in s or 'applyCutoutAndEdgeToEdge' not in s or 'setDecorFitsSystemWindows' not in s or 'LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES' not in s:
+              print('ERROR: immersive/cutout patch did not apply'); sys.exit(1)
           open(p, 'w', encoding='utf-8').write(s)
           print('MainActivity.java patched OK')
           # --- styles.xml: windowFullscreen theme flag (belt-and-braces) ---
-          # The manifest already applies Theme.NoTitleBar.Fullscreen, so this
-          # is a fallback for templates that keep the AppTheme; existence-
-          # checked and non-fatal if the file/style is absent.
-          def patch_styles(item_xml, item_name):
-              sp = 'android/app/src/main/res/values/styles.xml'
+          # Same root-cause fix as the manifest step: the old patch_styles()
+          # wrote into AppTheme, which MainActivity's real theme
+          # (AppTheme.NoActionBarLaunch, parent Theme.SplashScreen) does NOT
+          # inherit from -- so the flag never reached the activity. Target the
+          # activity theme first, then the other two; values/styles.xml is
+          # required, values-v28 / values-v30 are patched when present.
+          # (The manifest application-theme replace is NOT authoritative for
+          # the activity either -- its own theme overrides it.)
+          def patch_styles_file(sp, items):
+              # items: list of (item_xml, item_name). Returns True if every item
+              # ended up inside AppTheme.NoActionBarLaunch, False if that style
+              # is missing/unpatched, None if the file does not exist.
               if not os.path.exists(sp):
-                  print('WARN: styles.xml not found, skipping styles patch for ' + item_name)
-                  return False
+                  print('WARN: ' + sp + ' not found, skipping')
+                  return None
               t = open(sp, encoding='utf-8').read()
-              if item_name in t:
-                  print('styles.xml already has ' + item_name + ', skipping')
-                  return True
-              m = re.search(r'(<style\s+name="AppTheme"[^>]*>)(.*?)(</style>)', t, flags=re.S)
-              if not m:
-                  m = re.search(r'(<style\s+name="AppTheme\.NoActionBar"[^>]*>)(.*?)(</style>)', t, flags=re.S)
-              if not m:
-                  m = re.search(r'(<style\b[^>]*>)(.*?)(</style>)', t, flags=re.S)
-              if not m:
-                  print('WARN: no <style> block found in styles.xml, skipping ' + item_name)
-                  return False
-              t = t[:m.start()] + m.group(1) + '\n        ' + item_xml + m.group(2) + m.group(3) + t[m.end():]
+              targets = ['AppTheme.NoActionBarLaunch', 'AppTheme.NoActionBar', 'AppTheme']
+              for item_xml, item_name in items:
+                  for name in targets:
+                      m = re.search(r'(<style\s+name="' + re.escape(name) + r'"[^>]*>)(.*?)(</style>)', t, flags=re.S)
+                      if not m:
+                          continue
+                      body = m.group(2)
+                      if item_name == 'windowBackground':
+                          m2 = re.search(r'<item\s+name="android:windowBackground">([^<]*)</item>', body)
+                          if m2 and m2.group(1).strip() == '#000000':
+                              continue
+                          if m2:
+                              body = body[:m2.start()] + item_xml + body[m2.end():]
+                              t = t[:m.start()] + m.group(1) + body + m.group(3) + t[m.end():]
+                              continue
+                      if item_name in body:
+                          continue
+                      t = t[:m.start()] + m.group(1) + '\n        ' + item_xml + body + m.group(3) + t[m.end():]
               open(sp, 'w', encoding='utf-8').write(t)
-              print('styles.xml patched OK: ' + item_name)
-              return True
-          patch_styles('<item name="android:windowFullscreen">true</item>', 'windowFullscreen')
+              t2 = open(sp, encoding='utf-8').read()
+              m = re.search(r'<style\s+name="AppTheme\.NoActionBarLaunch"[^>]*>(.*?)</style>', t2, flags=re.S)
+              ok = bool(m) and all(item_name in m.group(1) for _, item_name in items)
+              print(sp + ': AppTheme.NoActionBarLaunch patch ' + ('OK' if ok else 'FAILED'))
+              return ok
+          _fs_items = [('<item name="android:windowFullscreen">true</item>', 'windowFullscreen')]
+          _ok = patch_styles_file('android/app/src/main/res/values/styles.xml', _fs_items)
+          if _ok is None:
+              print('ERROR: android/app/src/main/res/values/styles.xml not found in generated project'); sys.exit(1)
+          if not _ok:
+              print('ERROR: windowFullscreen patch did not land in AppTheme.NoActionBarLaunch'); sys.exit(1)
+          for _v in ('values-v28', 'values-v30'):
+              _p = 'android/app/src/main/res/' + _v + '/styles.xml'
+              if os.path.exists(_p):
+                  if patch_styles_file(_p, _fs_items) is False:
+                      print('ERROR: ' + _p + ' windowFullscreen patch did not land in AppTheme.NoActionBarLaunch'); sys.exit(1)
           PYEOF
-          grep -E 'hideSystemBars|WindowInsetsControllerCompat|onWindowFocusChanged|onResume' android/app/src/main/java/com/myspace/snowworld/land/MainActivity.java 2>/dev/null || grep -rE 'hideSystemBars|WindowInsetsControllerCompat|onWindowFocusChanged|onResume' android/app/src/main/java/ --include=MainActivity.java
-          if [ -f android/app/src/main/res/values/styles.xml ]; then grep -E 'windowFullscreen' android/app/src/main/res/values/styles.xml || echo 'styles.xml: windowFullscreen item not present (manifest Fullscreen theme is authoritative)'; fi
+          grep -E 'hideSystemBars|WindowInsetsControllerCompat|onWindowFocusChanged|onResume|applyCutoutAndEdgeToEdge|setDecorFitsSystemWindows|LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES' android/app/src/main/java/com/myspace/snowworld/land/MainActivity.java 2>/dev/null || grep -rE 'hideSystemBars|WindowInsetsControllerCompat|onWindowFocusChanged|onResume|applyCutoutAndEdgeToEdge|setDecorFitsSystemWindows|LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES' android/app/src/main/java/ --include=MainActivity.java
+          grep -A8 'name="AppTheme.NoActionBarLaunch"' android/app/src/main/res/values/styles.xml | grep -E 'windowFullscreen' || { echo 'ERROR: styles.xml AppTheme.NoActionBarLaunch missing windowFullscreen'; exit 1; }
+          for v in values-v28 values-v30; do if [ -f "android/app/src/main/res/$v/styles.xml" ]; then grep -A8 'name="AppTheme.NoActionBarLaunch"' "android/app/src/main/res/$v/styles.xml" | grep -E 'windowFullscreen' || { echo "ERROR: $v/styles.xml AppTheme.NoActionBarLaunch missing windowFullscreen"; exit 1; }; fi; done
 
       - name: Build debug APK
         working-directory: android
