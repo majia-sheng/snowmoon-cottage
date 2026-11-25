@@ -1121,7 +1121,7 @@ body.fpv #interactWrap, body.roam #interactWrap { bottom: calc(env(safe-area-ins
 .is-btn { min-height: 34px; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: #eef1f8; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .is-btn:active { transform: scale(.96); }
 /* 反馈2轮：视角选择器搬到左上第二排微图标栏（#quickIcons 内首位），右上角彻底留白；按钮改用 👁，不与拍照 📷 重复；下拉仍在按钮下方竖着展开。 */
-#viewCycleBtn { position: static; flex: none; width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(15,23,42,.30); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #f1f5f9; font: inherit; font-size: 15px; line-height: 1; font-weight: 700; cursor: pointer; pointer-events: auto; }
+#viewCycleBtn { position: static; flex: none; width: auto; height: 34px; min-height: 34px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(15,23,42,.30); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #f1f5f9; font: inherit; font-size: 11px; line-height: 1; font-weight: 700; cursor: pointer; pointer-events: auto; white-space: nowrap; } /* [FB3-UI] 按钮改胶囊：直接显示当前视角名（👁 第一人称…），与同排 #qiHachi 胶囊同款式 */
 #viewCycleBtn:active { transform: scale(.95); }
 /* 设置与世界中心弹窗 */
 #hubModalWrap { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(8,12,20,.45); }
@@ -1188,8 +1188,8 @@ body.insnow #worldActPop #wpSnow, body.inmtn #worldActPop #wpMtn, body.inmoon #w
 /* 左下只剩摇杆：低透明磨砂（左下「互动 ▴」入口已按纠正删除，动作/游戏全走靠近触发） */
 #joy { left: max(env(safe-area-inset-left, 0px), 14px); bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 46px); background: rgba(14, 22, 34, 0.38); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); }
 .fpv-action { right: max(env(safe-area-inset-right, 0px), 12px); }
-/* 反馈2轮：视角选择器搬到左上第二排（#quickIcons 首位 👁），右上角彻底留白；34px 与同排图标等大 */
-#viewCycleBtn { position: static; right: auto; top: auto; bottom: auto; flex: none; width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; background: rgba(14, 22, 34, 0.30); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 15px; line-height: 1; }
+/* 反馈2轮：视角选择器搬到左上第二排（#quickIcons 首位 👁），右上角彻底留白；[FB3-UI] 34px 圆钮改胶囊：直接显示当前视角名，与同排 #qiHachi 胶囊同款式 */
+#viewCycleBtn { position: static; right: auto; top: auto; bottom: auto; flex: none; width: auto; height: 34px; min-height: 34px; padding: 0 10px; border-radius: 999px; background: rgba(14, 22, 34, 0.30); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 11px; line-height: 1; white-space: nowrap; }
 #viewPicker { position: absolute; z-index: 71; left: max(env(safe-area-inset-left, 0px), 14px); right: auto; top: calc(max(env(safe-area-inset-top, 0px), 12px) + 100px); display: none; flex-direction: column; align-items: stretch; gap: 6px; min-width: 92px; max-width: min(200px, 60vw); padding: 6px; border-radius: 14px; background: rgba(14, 22, 34, 0.38); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 8px 30px rgba(2, 8, 20, .35); pointer-events: auto; }
 #viewPicker.open { display: flex; }
 /* 反馈2轮：视角选择器已搬离右上角，展开时不再需要藏叫醒小键（旧 view-picker-open 规则删除）。 */
@@ -1358,6 +1358,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         <div id="viewChips">
           <button class="view-chip" data-view="home" type="button">全景视角</button>
           <button class="view-chip" data-view="free" type="button">自由视角</button>
+          <button class="view-chip" data-view="orbit" type="button">自由环绕</button> <!-- [FB3-UI] 自由环绕恢复：下拉点选经 .view-chip 转发、setViewChip 高亮同步都依赖此钮，必须补回 -->
           <button class="view-chip" data-view="fpv" type="button">我的第一人称</button>
           <button class="view-chip" data-view="roam" type="button">漫游走动</button>
         </div>
@@ -1418,7 +1419,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
     <div id="miniHud">
       <div id="capsule"><button id="capWorldBtn" type="button" aria-haspopup="true" aria-expanded="false" title="切换世界"><span id="capWorld">小屋</span> ▾</button><span class="cap-sep">·</span><span id="capWxIcon" aria-hidden="true">☀️</span><span id="capWeather">晴天</span><span class="cap-sep">·</span><span aria-hidden="true">💰</span><span id="capCoins">0</span><button id="capSetBtn" type="button" aria-label="设置">⚙</button></div>
       <div id="quickIcons">
-        <button id="viewCycleBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="视角：焦点全景" title="视角">👁</button>
+        <button id="viewCycleBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="视角：焦点全景" title="视角">👁 焦点全景</button>
         <button class="quick-ic" id="qiPhoto" type="button" aria-label="拍照" title="拍照">📷</button>
         <button class="quick-ic" id="qiBag" type="button" aria-label="背包" title="背包">🎒</button>
         <button class="quick-ic" id="qiSpeak" type="button" aria-label="吉伊说话" title="吉伊说话">💬</button>
@@ -1426,9 +1427,11 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         <span id="qiHachi">小八：<span id="qiHachiTxt">准备中</span></span>
       </div>
       <div id="viewPicker" role="menu" aria-label="选择视角">
-        <button class="vpick-btn" data-view="fpv" type="button">视角 1</button>
-        <button class="vpick-btn" data-view="roam" type="button">视角 2</button>
-        <button class="vpick-btn" data-view="home" type="button">视角 3</button>
+        <!-- [FB3-UI] 下拉改直观文字名（顺序：第一人称、第三人称、焦点全景、自由环绕）；自由环绕是本轮恢复的第 4 个视角 -->
+        <button class="vpick-btn" data-view="fpv" type="button">第一人称</button>
+        <button class="vpick-btn" data-view="roam" type="button">第三人称</button>
+        <button class="vpick-btn" data-view="home" type="button">焦点全景</button>
+        <button class="vpick-btn" data-view="orbit" type="button">自由环绕</button>
       </div>
       <div id="worldPop" role="menu" aria-label="切换世界">
         <button class="wpick-btn" data-world="home" data-proxy="mapHomeBtn" type="button">🏠 小屋</button>
@@ -4076,8 +4079,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         var cheekL = sph(bodyG, 0.062, pink, -0.215, 0.435, 0.245, 12, 9); cheekL.scale.z = 0.45; cheekL.castShadow = false;
         var cheekR = sph(bodyG, 0.062, pink, 0.215, 0.435, 0.245, 12, 9); cheekR.scale.z = 0.45; cheekR.castShadow = false;
         // Round2 精细化（只加细节，不动骨架/动画接口：bodyG、armL/R、legL/R、mouth、eyeL/R、browL/R 全部原样）：
-        // 肚皮浅色 patch（更哑光）+ 眼睛第二高光 + 各角色小配饰（吉伊金色发夹 / 小八米白发夹 / 乌萨奇粉色蝴蝶结）。
-        var belly = sph(bodyG, 0.16, MS(0xfff8ee, 0.98), 0, 0.3, 0.26, 14, 10); belly.scale.set(1.15, 1.25, 0.45); belly.castShadow = false;
+        // [FB3-DOLL] 肚皮浅色 patch（米白椭圆 0xfff8ee）已按反馈三删除：三个形象共用 buildDoll，删此处一行即三人全去；眼睛第二高光与各角色小配饰（吉伊金色发夹 / 小八米白发夹 / 乌萨奇粉色蝴蝶结）保留不动。
         sph(bodyG, 0.011, MS(0xffffff, 0.3), -0.128, 0.518, 0.322, 8, 6).castShadow = false;
         sph(bodyG, 0.011, MS(0xffffff, 0.3), 0.102, 0.518, 0.322, 8, 6).castShadow = false;
         if (opts.longEars) { // 乌萨奇：右耳根粉色小蝴蝶结（两瓣 + 中心结）
@@ -5033,7 +5035,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
       /* ================= 视角：全景 / 跟随 / 进入他的世界 ================= */
       var followMode = false, camTween = null;
       /* ===== 统一相机状态机（防抖整改）：camMode 是唯一模式源 =====
-         模式互斥锁定：fpv / roam / follow / tween / spin / free。（反馈轮：orbit 模式已删）
+         模式互斥锁定：fpv / roam / follow / orbit / tween / spin / free。（[FB3-UI] 自由环绕恢复：orbit 模式加回）
          切换时 camExclusive() 立即清掉其他模式的全部驱动源（camTween
          插值、followMode 跟随、OrbitControls 自动旋转与启用状态），
          animate 每帧只允许一个分支改 camera，controls.update() 只在
@@ -5050,7 +5052,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           controls.enabled = (mode === 'free' || mode === 'spin');
         }
         var sp = document.getElementById('camSpin'); if (sp && mode !== 'spin') sp.classList.remove('active');
-        var cf = document.getElementById('camFollow'); if (cf && mode !== 'follow') cf.classList.remove('active');
+        var cf = document.getElementById('camFollow'); if (cf && mode !== 'follow' && mode !== 'orbit') cf.classList.remove('active'); // [FB3-UI] orbit 也是跟随态：自由环绕时特写跟随钮保持高亮（反馈前原样）
       }
       function camStartTween(p1, t1) {
         camTween = { k: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: p1, t1: t1 };
@@ -5069,6 +5071,33 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         } catch (e) {}
         __cgY = 0;
         return 0;
+      }
+      /* ---------- [FB3-CAM] camFloorY：相机下限统一事实源（地形 + 湖面） ----------
+         返 max(地面 + margin, 湖面条件成立时水位 + 1.2)，只抬升、只管下限。
+         湖面钳制生效条件（两者须同时成立，缺一不可）：
+           ① 当前世界是雪峰（currentMap === 'mountain'）——小屋室内、北海道、
+              月球永远走不到这一支，室内相机绝无被顶穿屋顶的可能；
+           ② 相机 XZ 落在湖区内：距湖心 (MTN_LAKE.x, MTN_LAKE.z) < 湖半径 + 6m
+              （水面圆盘半径 21.5m，MTN_LAKE.r = 24，+6m 是岸边/泡沫环余量；
+              站台距湖心 234.6m，远在区外），且该点地形 < 水位 + 0.6
+              （湖盆雕刻区内地形本就 ≤ 水位 + 0.55 的环形雪岸）。
+         为什么不用“地形 < 水位”单独判断：站台地面 5.7 < 湖水位 45.64 也
+         成立，若只凭它，站台附近的相机也会被顶到 46.84m 高空——错的。
+         距离是真正的判据（湖盆雕刻只存在于湖心 48m 内，水面只存在于
+         21.5m 圆盘内）；低地 ≠ 湖区。非湖区时返回值与旧式 地面+margin
+         完全一致，其他世界/其他位置零行为变化。 */
+      function camFloorY(x, z, margin) {
+        var f = camGroundAt(x, z) + margin;
+        if (typeof currentMap !== 'undefined' && currentMap === 'mountain' &&
+            typeof MTN_LAKE !== 'undefined' && MTN_LAKE && typeof MTN_LAKE.waterY === 'number') {
+          var ldx = x - MTN_LAKE.x, ldz = z - MTN_LAKE.z;
+          var lr = (typeof MTN_LAKE.r === 'number' ? MTN_LAKE.r : 24) + 6;
+          if (ldx * ldx + ldz * ldz < lr * lr && camGroundAt(x, z) < MTN_LAKE.waterY + 0.6) {
+            var lw = MTN_LAKE.waterY + 1.2;
+            if (lw > f) f = lw;
+          }
+        }
+        return f;
       }
       /* ---------- [CAM-R2] panoPresetFor：各世界全景机位/焦点统一入口 ----------
          全景唯一事实源：flyHome()（全景钮/视角循环/回小屋）与 teleportTo()
@@ -5137,7 +5166,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
          角色相机与全景相机分流，钳制绝不打架：
            第一人称：fpv.on，走原 +0.3 硬钳制分支（眼高本就 = 地面+0.88，
              只防高空下落/月球高跳瞬间跌入地面）；
-           跟随：followMode 或 camMode follow，相机拴在角色身旁
+           跟随/环绕：followMode 或 camMode orbit/follow，相机拴在角色身旁
              2 米处，沿用 +0.42 平滑钳制，角色沿陡坡走时镜头不被猛抬；
            漫游：worldView roam，第三人称绕小八机位，沿用 +0.42 平滑钳制；
            小屋室内：currentMap home，无地形（camGroundAt 回 0），沿用 +0.42，
@@ -5153,8 +5182,16 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         if (typeof followMode !== 'undefined' && followMode) return false;
         if (typeof camMode === 'undefined' || (camMode !== 'free' && camMode !== 'spin' && camMode !== 'tween')) return false;
         if (typeof currentMap !== 'undefined' && currentMap === 'home') return false;
-        if (typeof camTween !== 'undefined' && camTween && camTween.t1) {
-          if (camTween.t1.y < camGroundAt(camTween.t1.x, camTween.t1.z) + 2.2) return false;
+        /* [FB3-CAM] 低机位豁免只认“机位与焦点双低”的刻意贴地镜头：旧判定只看
+           焦点 t1——雪峰全景焦点是玩家胸口（地面 +1.2），恒 < 地面 +2.2，
+           导致每次进雪峰传送/全景运镜都关掉硬钳制，运镜弦切穿山体/湖面，
+           而每帧软钳制又会被下一帧的 lerpVectors 覆盖，等于运镜全程无保护。
+           湖畔 t1 = 水位 +0.4 虽低，但其机位 p1 = 水位 +6.5 是高的，钳制
+           必须保留；山顶 t1 = 顶面 -0.5 同理 p1 高。只有机位 p1 也低于
+           地面 +2.2 时，才是真正的贴地特写，豁免才成立。 */
+        if (typeof camTween !== 'undefined' && camTween && camTween.t1 && camTween.p1) {
+          if (camTween.t1.y < camGroundAt(camTween.t1.x, camTween.t1.z) + 2.2 &&
+              camTween.p1.y < camGroundAt(camTween.p1.x, camTween.p1.z) + 2.2) return false;
         }
         return true;
       }
@@ -5162,23 +5199,45 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
       function flyHome() { /* [CAM-R2] flyHome 走 panoPresetFor：全景钮在任何世界都飞往本世界全景，不再共用小屋机位 */
         camMode = 'tween'; if (typeof controls !== 'undefined' && controls) controls.enabled = false;
         var pano = panoPresetFor(typeof currentMap !== 'undefined' ? currentMap : 'home');
-        camTween = { k: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: pano.pos, t1: pano.tgt };
+        /* [FB3-CAM] 运镜起/终点抬升（只在雪峰）：跨世界切来时相机旧 XZ 落在
+           雪峰山体内（实测：小屋/月球机位 XZ 对应雪峰地面 119~137m，相机
+           却在 y≈2~13），弦的起点就埋在山里；终点机位在陡坡上也可能低于
+           终点 XZ 的地面 +2.2。先把两端抬到 camFloorY 之上，再叠加每帧硬
+           钳制，渲染帧全程不穿地；其他世界原样不动。 */
+        var __p0 = camera.position.clone();
+        if (typeof currentMap !== 'undefined' && currentMap === 'mountain') {
+          var __p0f = camFloorY(__p0.x, __p0.z, 2.2);
+          if (__p0.y < __p0f) __p0.y = __p0f;
+          var __p1f = camFloorY(pano.pos.x, pano.pos.z, 2.2);
+          if (pano.pos.y < __p1f) pano.pos.y = __p1f;
+        }
+        camTween = { k: 0, p0: __p0, t0: controls.target.clone(), p1: pano.pos, t1: pano.tgt };
       }
-      /* ---------- 反馈轮：视角 3 全景瞬达 ----------
-         选择器里点「视角 3」直接切相机位，不走 flyHome 的 camTween 插值：
+      /* ---------- [FB3-UI] 焦点全景瞬达（上轮做法不动） ----------
+         选择器里点「焦点全景」直接切相机位，不走 flyHome 的 camTween 插值：
          插值途中会穿过模型/地形、出现黑帧。先做与 setWorldView('home') 相同的
          起身与退出清理，再把相机与目标点一次性设为 panoPresetFor 给出的本世界
          全景机位，camMode 落回 free、controls 重新启用。旧入口（顶栏全景钮、
          进入世界、传送、退出世界）仍走 flyHome 补间，本轮不动。 */
       function snapHomeView() {
-        if (typeof benchSitState !== 'undefined' && benchSitState.id) benchStand(true); // 坐长椅时切视角 = 先起身
-        if (typeof playerWorkSit !== 'undefined' && playerWorkSit.on) playerWorkStand(true); // 坐工位时切视角 = 先起身
-        if (typeof playerToilet !== 'undefined' && playerToilet.on) endPlayerToilet(true); // 如厕中切视角 = 先结束
-        if (typeof fpv !== 'undefined' && fpv.on) exitFPV();
-        exitRoam();
+        /* [FB3-CAM] 起身/退出清理逐个 try/catch：任一清理抛错都不能打断本次
+           全景瞬达——否则相机留在旧机位，画面看起来像“视角 3 点了没反应”。 */
+        try { if (typeof benchSitState !== 'undefined' && benchSitState.id) benchStand(true); } catch (__s1) { console.error('[FB3-CAM] snapHomeView benchStand failed:', __s1); } // 坐长椅时切视角 = 先起身
+        try { if (typeof playerWorkSit !== 'undefined' && playerWorkSit.on) playerWorkStand(true); } catch (__s2) { console.error('[FB3-CAM] snapHomeView playerWorkStand failed:', __s2); } // 坐工位时切视角 = 先起身
+        try { if (typeof playerToilet !== 'undefined' && playerToilet.on) endPlayerToilet(true); } catch (__s3) { console.error('[FB3-CAM] snapHomeView endPlayerToilet failed:', __s3); } // 如厕中切视角 = 先结束
+        try { if (typeof fpv !== 'undefined' && fpv.on) exitFPV(); } catch (__s4) { console.error('[FB3-CAM] snapHomeView exitFPV failed:', __s4); }
+        try { exitRoam(); } catch (__s5) { console.error('[FB3-CAM] snapHomeView exitRoam failed:', __s5); }
         worldView = 'home'; setViewChip();
         camExclusive('free');
         var pano = panoPresetFor(typeof currentMap !== 'undefined' ? currentMap : 'home');
+        /* [FB3-CAM] 瞬达机位抬升（只在雪峰）：全景机位取玩家南侧 36m、高 14m，
+           陡坡上终点 XZ 的地面可能高于玩家地面 +14，机位会被埋进坡面；
+           抬到 camFloorY（地面 +2.2 / 湖区水位 +1.2 取高者）之上再落位，
+           焦点仍是玩家胸口，朝向不变。 */
+        if (typeof currentMap !== 'undefined' && currentMap === 'mountain') {
+          var __spf = camFloorY(pano.pos.x, pano.pos.z, 2.2);
+          if (pano.pos.y < __spf) pano.pos.y = __spf;
+        }
         camera.position.copy(pano.pos);
         controls.target.copy(pano.tgt);
         camera.lookAt(controls.target);
@@ -5285,7 +5344,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
       });
 
       /* ---------- 进入他的世界 / 视角切换 ---------- */
-      var worldView = 'home'; // home | free | fpv | roam（反馈轮：orbit 模式已删）
+      var worldView = 'home'; // home | free | orbit | fpv | roam（[FB3-UI] orbit 恢复）
       function setViewChip() {
         // 只认带 data-view 的视角钮：工具条里的「控制面板 / 背包 / 说话」
         // 等动作钮同样挂了 .view-chip 样式，但绝不能参与视角状态同步，
@@ -5298,16 +5357,66 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         if (typeof benchSitState !== 'undefined' && benchSitState.id) benchStand(true); // 坐长椅时切视角 = 先起身
         if (typeof playerWorkSit !== 'undefined' && playerWorkSit.on) playerWorkStand(true); // 坐工位时切视角 = 先起身
         if (typeof playerToilet !== 'undefined' && playerToilet.on) endPlayerToilet(true); // 如厕中切视角 = 先结束
-        if (v !== 'home' && v !== 'free' && v !== 'fpv' && v !== 'roam') return;
+        if (v !== 'home' && v !== 'free' && v !== 'orbit' && v !== 'fpv' && v !== 'roam') return; // [FB3-UI] orbit 加回白名单
         worldView = v;
         setViewChip();
-        if (v === 'fpv') { exitRoam(); enterFPV(); return; } // enterFPV 内 camExclusive('fpv') 锁定
+        if (v === 'fpv') {
+          exitRoam(); enterFPV();
+          /* [FB3-CAM] 切第一人称立即落位：相机不由下一帧 updateFPV 才驱动——
+             若当帧 tick 被跳过/抛错，画面会停在旧机位，看起来像“视角 1
+             点了没反应”。眼高 = 脚下地面 +0.88（与 updateFPV 同式），再受
+             camFloorY 下限保护（湖区不低于水位 +1.2）；就座对局（seatCam）
+             与躺床时不抢，下一帧仍由 updateFPV 的座位/床位分支接管。 */
+          if (typeof seatCam === 'undefined' || !seatCam) {
+            if (typeof playerSleep === 'undefined' || !playerSleep.on || !playerSleep.bed) {
+              try {
+                fpv.yOff = fpvGroundY(); fpv.vy = 0;
+                var __eyeY = fpvGroundY() + 0.88 + (typeof fpvSitEye === 'number' ? fpvSitEye : 0);
+                var __eyeF = camFloorY(fpv.x, fpv.z, 0.3);
+                if (__eyeY < __eyeF) __eyeY = __eyeF;
+                camera.position.set(fpv.x, __eyeY, fpv.z);
+                camera.rotation.set(fpv.pitch, fpv.yaw, 0);
+              } catch (__fv) { console.error('[FB3-CAM] setWorldView fpv snap failed:', __fv); }
+            }
+          }
+          return;
+        } // enterFPV 内 camExclusive('fpv') 锁定
         if (fpv.on) exitFPV();
-        if (v === 'roam') { enterRoam(); return; } // enterRoam 内 camExclusive('roam') 锁定
+        if (v === 'roam') {
+          enterRoam();
+          /* [FB3-CAM] 切漫游立即落位：同上，相机当即回到小八身后 4.8m 轨道
+             机位并瞄准小八（enterRoam 已按当前相机偏移算好 roamYaw），不由
+             下一帧 damp 才靠拢；乘车/躺床时不抢，下一帧仍由 updateRoam
+             的 rideLock/床位分支接管。机位下限用漫游自己的 +0.42 规则。 */
+          if (typeof rideLock === 'undefined' || !rideLock.active) {
+            if (typeof playerSleep === 'undefined' || !playerSleep.on || !playerSleep.bed) {
+              try {
+                var __rx = hachiG.position.x + Math.sin(roamYaw) * Math.cos(roamPitch) * roamDist;
+                var __rz = hachiG.position.z + Math.cos(roamYaw) * Math.cos(roamPitch) * roamDist;
+                var __ry = hachiG.position.y + Math.sin(roamPitch) * roamDist + 0.35;
+                var __rf = camFloorY(__rx, __rz, 0.42);
+                if (__ry < __rf) __ry = __rf;
+                camera.position.set(__rx, __ry, __rz);
+                controls.target.set(hachiG.position.x, hachiG.position.y + 0.5, hachiG.position.z);
+                camera.lookAt(controls.target);
+              } catch (__rv) { console.error('[FB3-CAM] setWorldView roam snap failed:', __rv); }
+            }
+          }
+          return;
+        } // enterRoam 内 camExclusive('roam') 锁定
         exitRoam();
-        // 其余两视角互斥锁定：先废止一切旧驱动，再只启用目标模式
-        camExclusive('free');
+        // 其余三视角互斥锁定：先废止一切旧驱动，再只启用目标模式
+        camExclusive(v === 'orbit' ? 'orbit' : 'free'); // [FB3-UI] 自由环绕走 camMode 'orbit'（反馈前原样），其余走 'free'
         if (v === 'home') { flyHome(); } // flyHome 置 camMode='tween'，到位后自动落回 free
+        else if (v === 'orbit') {
+          followMode = true; // [FB3-UI] orbit 分支在 animate 内独占驱动（手动环绕+跟随），controls 全程禁用（反馈前原样）
+          var dir = camera.position.clone().sub(char.position); dir.y = 0;
+          if (dir.lengthSq() < 0.01) dir.set(1, 0, 1);
+          dir.normalize();
+          var p1 = char.position.clone().add(dir.multiplyScalar(4.2)); p1.y = char.position.y + 2.0;
+          var t1 = char.position.clone(); t1.y += 0.5;
+          camStartTween(p1, t1); // 先插值到角色身旁 4.2m / 高 2.0m 机位，到位后 animate 的 orbit 分支接管
+        }
         // free：保持当前机位，OrbitControls 单控制器自由拖动/缩放/平移
       }
       // 视角切换只绑带 data-view 的钮：展开/收起控制面板、点背包/说话
@@ -6089,8 +6198,15 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         document.body.classList.remove('roam');
         if (camMode === 'roam') camMode = 'free';
         controls.enabled = true;
-        hachiY = 0; hachiVy = 0; hachiMoving = 0;
-        hachiG.position.y = 0;
+        /* [FB3-CAM] 落回脚下地面（旧值 y = 0 只在小屋成立：雪峰站台地面 5.81、
+           月球也有起伏，y = 0 等于把人埋进地形/月面一整帧，全景里只剩名牌）。
+           roamGroundY() 是各世界统一的脚下高度（地形/顶面取高者），取不到
+           时回退 0（= 旧行为）。 */
+        var __rgY = 0;
+        try { __rgY = roamGroundY(); } catch (__re) { __rgY = 0; }
+        if (!isFinite(__rgY)) __rgY = 0;
+        hachiY = __rgY; hachiVy = 0; hachiMoving = 0;
+        hachiG.position.y = __rgY;
         if (hachiPose === 'sit') hachiPose = 'stand';
         $('btnInteract').style.display = 'none';
         $('btnInteract2').style.display = 'none';
@@ -10778,7 +10894,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
             pt.d = acc; CABLE_PATH.push(pt); prev = pt;
           }
         }
-        CABLE_LEN = CABLE_PATH[CABLE_PATH.length - 1].d;
+        CABLE_LEN = CABLE_PATH.length ? CABLE_PATH[CABLE_PATH.length - 1].d : 0; // [FB3-D] 空表时不读 undefined.d
         // 支架塔：双腿斜撑 + 横臂 + 鞍座（两端站台塔只留鞍座短柱）
         var steelM = M(0x39424e, 0.5, 0.6);
         var lineYaw = Math.atan2(CABLE_B.x - CABLE_A.x, CABLE_B.z - CABLE_A.z);
@@ -10854,14 +10970,24 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         var lb1 = sph(cab, 0.09, lampM2, 0, -2.52, 1.34); lb1.castShadow = false;
         var lb2 = sph(cab, 0.09, lampM2, 0, -2.52, -1.34); lb2.castShadow = false;
         cableCarLamp = new THREE.PointLight(0xffc98a, 0.4, 11, 1.8); cableCarLamp.position.set(0, -3.1, 0); cab.add(cableCarLamp);
-        var p0 = CABLE_PATH[0];
+        var p0 = CABLE_PATH[0] || { x: CABLE_A.x, y: mtnHeight(CABLE_A.x, CABLE_A.z) + 5.4, z: CABLE_A.z }; // [FB3-D] 空表兜底
         cableCarG.position.set(p0.x, p0.y, p0.z);
       }
       function cablePosAt(s) {
+        // [FB3-D] 根因修复：CABLE_PATH 只有 buildCableway()（懒构建）能填满。
+        // 雪峰未建/构建中途失败时它是 []，下面 a/b 都是 undefined，读 a.d 即
+        // 抛 `Cannot read properties of undefined (reading 'd')`。弧长表不足
+        // 2 点时直接回退到山脚站，不再读任何 .d；s 为 NaN 时也钳到 0。
+        if (!CABLE_PATH || CABLE_PATH.length < 2) {
+          var __fy = (typeof mtnHeight === 'function') ? mtnHeight(CABLE_A.x, CABLE_A.z) + 5.4 : 10;
+          return { x: CABLE_A.x, y: __fy, z: CABLE_A.z, tx: CABLE_B.x - CABLE_A.x, tz: CABLE_B.z - CABLE_A.z };
+        }
+        if (typeof s !== 'number' || isNaN(s)) s = 0;
         s = Math.max(0, Math.min(CABLE_LEN, s));
         var lo = 0, hi = CABLE_PATH.length - 1;
         while (lo < hi) { var mid = (lo + hi) >> 1; if (CABLE_PATH[mid].d < s) lo = mid + 1; else hi = mid; }
-        var i = Math.max(1, lo), a = CABLE_PATH[i - 1], b = CABLE_PATH[i];
+        var i = Math.max(1, Math.min(lo, CABLE_PATH.length - 1)), a = CABLE_PATH[i - 1], b = CABLE_PATH[i];
+        if (!a || !b) { var __l = CABLE_PATH[CABLE_PATH.length - 1]; return { x: __l.x, y: __l.y, z: __l.z, tx: 0, tz: 1 }; } // [FB3-D] 兜底：绝不读 undefined.d
         var f = (s - a.d) / Math.max(0.0001, b.d - a.d);
         return { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f), z: lerp(a.z, b.z, f), tx: b.x - a.x, tz: b.z - a.z };
       }
@@ -11998,6 +12124,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
       }
       function mtnResetTransient() {
         sledRide.active = false; rideLock.active = false;
+        if (typeof cableInCabin !== 'undefined') cableInCabin = false; // [FB3-D] 传送即离厢：人已不在雪峰，不能残留“在车厢里”状态回图误触发
         if (typeof cableRide !== 'undefined') { cableRide.riding = false; cableRide.empty = false; cableRide.speed = 0; } // 缆车乘坐中切图：强制结束行程（车厢停留在当前弧长位置，下次回图仍可再乘）
         document.body.classList.remove('cable-riding');
         document.body.classList.remove('mtn-driving'); vehBoostHeld = false; mtnVeh._boostUi = false; // 切图兜底：推进键收起
@@ -13511,16 +13638,24 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
       }
       function ensureSnowBuilt() {
         if (__lazyBuilt.snow) return;
-        __lazyBuilt.snow = true; // 先置位防重入/防重复构建（构建器内无重入调用）
+        // [FB3-D] 构建成功后才置位：中途任一步抛错都不能留“已建”假状态，
+        // 否则下次传送直接跳过构建、进半建成世界。构建器内无重入调用，
+        // 故先置位防重入已无必要，改为后置位。
         buildSnowField(); buildSnowHorizon(); snowBoundaryRing(); buildSnowFieldObj();
         if (!snowSky) { snowSky = makeSkyDome(); snowScene.add(snowSky.group); }
         buildSnowBenches(); buildChristmas(); buildSleighG();
         __lazyInvalidateGrid();
         if (typeof warmUpSkyShaders === 'function') warmUpSkyShaders();
+        __lazyBuilt.snow = true; // [FB3-D] 成功后置位
       }
       function ensureMtnBuilt() {
         if (__lazyBuilt.mountain) return;
-        __lazyBuilt.mountain = true;
+        // [FB3-D] 构建成功后才置位（同 ensureSnowBuilt）：旧版先置位，任一
+        // 构建器抛错后 __lazyBuilt.mountain 永久为 true，下次传送直接跳过
+        // 构建、进半建成世界；若失败点在 buildCableway 之前，CABLE_PATH
+        // 仍是 []，此后每帧 cableTick → cablePosAt 读 undefined.d 抛错，
+        // 点厢门/下车等同步回调里抛就是未捕获的红字报错。失败后重试
+        // 必须完整重建，所以置位只允许出现在全部构建成功之后。
         if (!mtnSky) { mtnSky = makeSkyDome(); mtnScene.add(mtnSky.group); }
         buildTerrain(); buildMtnSnow3();
         buildTrailProps(); buildTrailDetail(); scatterNature(); mtnBoundaryRing(); buildMtnEcology();
@@ -13528,10 +13663,11 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         buildOnsen(); buildIceCave(); buildSummit(); buildSlideProfile(); buildSlide(); buildMtnBenches();
         __lazyInvalidateGrid();
         if (typeof warmUpSkyShaders === 'function') warmUpSkyShaders();
+        __lazyBuilt.mountain = true; // [FB3-D] 成功后置位
       }
       function ensureMoonBuilt() {
         if (__lazyBuilt.moon) return;
-        __lazyBuilt.moon = true;
+        // [FB3-D] 构建成功后才置位（同 ensureMtnBuilt，防半建成假状态）。
         if (!cosmosDome) {
           cosmosDome = new THREE.Mesh(new THREE.SphereGeometry(430, 40, 24), cosmosMat);
           cosmosDome.frustumCulled = false; cosmosDome.renderOrder = -10;
@@ -13553,6 +13689,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         buildHolo(); buildFlag(); buildMoonPortal();
         __lazyInvalidateGrid();
         if (typeof warmUpSkyShaders === 'function') warmUpSkyShaders();
+        __lazyBuilt.moon = true; // [FB3-D] 成功后置位
       }
       function __lazyEnsureFor(dest) {
         if (dest === 'snow') ensureSnowBuilt();
@@ -13566,12 +13703,16 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           return;
         }
         if (curState === 'sleep' && phase === 'act') { toast('吉伊在睡觉，先把他叫醒再出门吧'); return; }
-        if (typeof playerSleep !== 'undefined' && playerSleep.on) playerGetUp(); // 玩家自己躺着时先起身再传送
-        if (typeof playerWorkSit !== 'undefined' && playerWorkSit.on) playerWorkStand(true); // 坐工位时传送先起身
-        if (typeof playerToilet !== 'undefined' && playerToilet.on) endPlayerToilet(true); // 如厕中传送先结束
-        if (typeof snowVeh !== 'undefined' && snowVeh.driving) stopSnowVeh(true); // 驾驶中传送先安全下车、关引擎
-        if (typeof mtnVeh !== 'undefined' && mtnVeh.driving) stopMtnVeh(true);
-        if (typeof moonVeh !== 'undefined' && moonVeh.driving) stopMoonVeh(true, true); // 月球车驾驶中传送：强制落地停稳、关引擎
+        // [FB3-D] 传送前清理（下车/起身/取消邀请）全部是 best-effort：任一步
+        // 抛错都不许阻断传送，否则第一次点就静默失败、连遮罩都不出。
+        try {
+          if (typeof playerSleep !== 'undefined' && playerSleep.on) playerGetUp(); // 玩家自己躺着时先起身再传送
+          if (typeof playerWorkSit !== 'undefined' && playerWorkSit.on) playerWorkStand(true); // 坐工位时传送先起身
+          if (typeof playerToilet !== 'undefined' && playerToilet.on) endPlayerToilet(true); // 如厕中传送先结束
+          if (typeof snowVeh !== 'undefined' && snowVeh.driving) stopSnowVeh(true); // 驾驶中传送先安全下车、关引擎
+          if (typeof mtnVeh !== 'undefined' && mtnVeh.driving) stopMtnVeh(true);
+          if (typeof moonVeh !== 'undefined' && moonVeh.driving) stopMoonVeh(true, true); // 月球车驾驶中传送：强制落地停稳、关引擎
+        } catch (__clErr) { console.error('[FB3-D] teleport pre-cleanup failed (ignored, teleport continues):', __clErr); }
         if (typeof snowVeh !== 'undefined') snowVeh.invite = false; // 传送时取消未完成的载具邀请，避免回图后车辆自行发车
         if (typeof mtnVeh !== 'undefined') mtnVeh.invite = false;
         if (typeof moonVeh !== 'undefined') moonVeh.invite = false;
@@ -13582,17 +13723,21 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
         try { if (typeof MoonMusic !== 'undefined') { if (dest === 'moon') MoonMusic.start(); else MoonMusic.stop(); } } catch (__mmErr) { console.error('[MoonMusic] teleport hook failed:', __mmErr); } // 音乐出错绝不能打断传送
         saveGlobal(true);
         if (currentMap === 'home' && dest !== 'home') homeStateSnapshot = curState;
-        if (currentMap === 'snow' && (soak.active || snowmanPending)) { soak.active = false; soak.sitting = false; snowmanPending = false; char.position.y = 0; }
-        if (currentMap === 'snow' && typeof cabinDoorOpen !== 'undefined') { cabinDoorOpen = false; cabinDoorT = 0; } // 离开雪景时木门合上并复位动画
-        if (currentMap === 'snow' && typeof cartRide !== 'undefined' && (cartRide.jiyiOn || cartRide.playerOn || cartRide.called)) {
-          cartRide.jiyiOn = false; cartRide.playerOn = false; cartRide.called = false; cartRide.riding = false;
-          rideLock.active = false;
-          cartGrp.position.set(-21.7, 0.22, -2); cartGrp.rotation.y = 0;
-          cartSolid.minX = -22.55; cartSolid.maxX = -20.85; cartSolid.minZ = -3.45; cartSolid.maxZ = -0.55;
-          sigRedMat.emissiveIntensity = 1.6; sigGrnMat.emissiveIntensity = 0.15;
-        }
-        if (currentMap === 'mountain' && typeof mtnResetTransient === 'function') mtnResetTransient();
-        if (currentMap === 'moon' && typeof moonResetTransient === 'function') moonResetTransient();
+        // [FB3-D] 旧世界情境清理同样 best-effort：任一步抛错都不许阻断传送
+        // （此前无保护：mtnResetTransient 等一抛，传送直接中断在遮罩出现之前）。
+        try {
+          if (currentMap === 'snow' && (soak.active || snowmanPending)) { soak.active = false; soak.sitting = false; snowmanPending = false; char.position.y = 0; }
+          if (currentMap === 'snow' && typeof cabinDoorOpen !== 'undefined') { cabinDoorOpen = false; cabinDoorT = 0; } // 离开雪景时木门合上并复位动画
+          if (currentMap === 'snow' && typeof cartRide !== 'undefined' && (cartRide.jiyiOn || cartRide.playerOn || cartRide.called)) {
+            cartRide.jiyiOn = false; cartRide.playerOn = false; cartRide.called = false; cartRide.riding = false;
+            rideLock.active = false;
+            cartGrp.position.set(-21.7, 0.22, -2); cartGrp.rotation.y = 0;
+            cartSolid.minX = -22.55; cartSolid.maxX = -20.85; cartSolid.minZ = -3.45; cartSolid.maxZ = -0.55;
+            sigRedMat.emissiveIntensity = 1.6; sigGrnMat.emissiveIntensity = 0.15;
+          }
+          if (currentMap === 'mountain' && typeof mtnResetTransient === 'function') mtnResetTransient();
+          if (currentMap === 'moon' && typeof moonResetTransient === 'function') moonResetTransient();
+        } catch (__clErr2) { console.error('[FB3-D] teleport world-cleanup failed (ignored, teleport continues):', __clErr2); }
         AudioMan.sfx('whoosh');
         $('fadeTxt').textContent = dest === 'snow' ? '前往北海道…' : (dest === 'mountain' ? '前往雪峰…' : (dest === 'moon' ? '前往月球 · 边缘行者…' : '回到小屋…'));
         $('fadeCover').classList.add('on');
@@ -13600,12 +13745,20 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           var toSnow = dest === 'snow';
           var toMtn = dest === 'mountain';
           var toMoon = dest === 'moon';
-          // [LAZY-R3] 首次进某世界时在此建好它：480ms 淡入已盖住屏幕，构建卡顿
-          // 不露在首屏也不露在切换帧外。失败时复位传送态并提示，不把 teleportBusy 锁死。
-          try { __lazyEnsureFor(dest); } catch (__lzErr) { console.error('[LAZY-R3] world build failed:', __lzErr); $('fadeCover').classList.remove('on'); teleportBusy = false; toast('世界加载失败，请再试一次'); return; }
+          // [FB3-D] 原子切换快照：currentMap、body 世界 class（左上标题的唯一
+          // 来源，见 worldName()/syncCapsule）、char/hachiG 的场景归属与位置
+          // 必须同进同退；任何一步抛错都整段回滚，否则标题与画面脱节、遮罩
+          // 与 teleportBusy 锁死（此前回调除懒构建外全无保护，正是此坑）。
+          var __prevMap = currentMap;
+          var __prevCharPos = char.position.clone(), __prevHachiPos = hachiG.position.clone();
+          var __prevCharRot = char.rotation.y, __prevHachiRot = hachiG.rotation.y;
           var SCENES = { home: scene, snow: snowScene, mountain: mtnScene, moon: moonScene };
           var fromScene = SCENES[currentMap];
           var toScene = SCENES[dest];
+          // [LAZY-R3] 首次进某世界时在此建好它：480ms 淡入已盖住屏幕，构建卡顿
+          // 不露在首屏也不露在切换帧外。失败时复位传送态并提示，不把 teleportBusy 锁死。
+          try { __lazyEnsureFor(dest); } catch (__lzErr) { console.error('[LAZY-R3] world build failed:', __lzErr); if (dest !== 'home') __lazyBuilt[dest] = false; /* [FB3-D] 构建失败不置位：下次点重试完整重建，绝不进半建成世界 */ $('fadeCover').classList.remove('on'); teleportBusy = false; toast('世界加载失败，请再试一次'); return; }
+          try { // [FB3-D] 切换主体：旧世界网格已在上一步清理、此处先移角色归属再建新世界状态，顺序见下；任一步抛错都走文末 catch 回滚
           fromScene.remove(char); toScene.add(char);
           fromScene.remove(hachiG); toScene.add(hachiG);
           // 天气按世界隔离：先把旧世界的天气存回它的档案，再载入新
@@ -13636,10 +13789,17 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
             setBubble('到北海道啦！');
           } else if (toMtn) {
             curState = 'wander'; phase = 'act'; subAction = 'idle';
-            char.position.set(9, mtnHeight(9, 165), 165); char.rotation.y = Math.PI;
-            hachiG.position.set(-3, mtnHeight(-3, 182), 182); hachiG.rotation.y = Math.PI;
+            /* [FB3-CAM] 雪峰出生点：Y 取 mtnWalkY（地形与站台顶面取高者），不是
+               裸 mtnHeight——小八落点 (-3, 182) 在山脚站台面内（站台面 y =
+               mtnHeight(0,180)+0.11 = 5.81），裸地形 5.677 会把脚埋进站台
+               0.133m；吉伊 (9, 165) 在站台面外（x>8.8），mtnWalkY = 地形 5.6
+               不变。脚底偏移为 0（本文件惯例：position.y 即脚底，模型基座
+               贴该高度）；湖水位 45.635 远在站台 5.6~5.81 之上，出生点与湖
+               无关，绝不取水位。 */
+            char.position.set(9, mtnWalkY(9, 165), 165); char.rotation.y = Math.PI;
+            hachiG.position.set(-3, mtnWalkY(-3, 182), 182); hachiG.rotation.y = Math.PI;
             mj.idle = 1.6;
-            if (fpv.on) { fpv.x = -3; fpv.z = 182; fpv.yaw = Math.atan2(-(char.position.x - fpv.x), -(char.position.z - fpv.z)); fpv.yOff = mtnHeight(fpv.x, fpv.z); fpv.vy = 0; }
+            if (fpv.on) { fpv.x = -3; fpv.z = 182; fpv.yaw = Math.atan2(-(char.position.x - fpv.x), -(char.position.z - fpv.z)); fpv.yOff = mtnWalkY(fpv.x, fpv.z); fpv.vy = 0; }
             setBubble('到雪峰啦！');
           } else if (toMoon) {
             curState = 'wander'; phase = 'act'; subAction = 'idle';
@@ -13666,10 +13826,17 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           if (toMtn) {
             // [MTN-BUG] 进雪峰强制回全景：上一世界的第一人称/漫游会把相机
             // 留在站台 eye-level，深夜正对无光陡坡就是图5 的黑屏；进雪峰第
-            // 一眼必须是能看到自己的全景，进来后再切 1/2 视角随意。
+            // 一眼必须是能看到自己的全景，进来后再切第一人称/第三人称随意。 [FB3-UI] 数字视角名改文字名
             if (fpv.on) exitFPV();
             if (worldView === 'roam') exitRoam();
             worldView = 'home'; setViewChip();
+            /* [FB3-CAM] 出生点重申：上行的 exitFPV 会按旧第一人称脚点挪动
+               小八——旧脚点是上个世界的坐标（如北海道 FPV 的 (-13.2,-3.4)，
+               在雪峰对应地面 134.99m 的山坡，距站台 183.9m），exitRoam 还会
+               把 y 置 0；两者都会让全景机位（以小八为中心 36m）偏离站台、
+               全景里找不到人。传送落点以本站为准，覆盖回去。 */
+            char.position.set(9, mtnWalkY(9, 165), 165); char.rotation.y = Math.PI;
+            hachiG.position.set(-3, mtnWalkY(-3, 182), 182); hachiG.rotation.y = Math.PI;
           }
           if (!fpv.on && worldView !== 'roam') {
             followMode = false; controls.autoRotate = false; camMode = 'tween'; controls.enabled = false;
@@ -13687,13 +13854,34 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           if (dest === 'home') setState(homeStateSnapshot || 'wander');
           saveGlobal(true);
           applySceneAudio(); // 切图先收掉旧场景循环音，再起新场景环境音，绝不串音
-          setTimeout(function () {
+          } catch (__tpErr) { // [FB3-D] 切换中段失败：回滚到旧世界（标题与画面同退），撤遮罩、解锁，绝不卡死
+            console.error('[FB3-D] teleport failed, rolled back to ' + __prevMap + ':', __tpErr);
+            try { toScene.remove(char); toScene.remove(hachiG); fromScene.add(char); fromScene.add(hachiG); } catch (__rbErr) {}
+            char.position.copy(__prevCharPos); char.rotation.y = __prevCharRot;
+            hachiG.position.copy(__prevHachiPos); hachiG.rotation.y = __prevHachiRot;
+            currentMap = __prevMap;
+            document.body.classList.toggle('insnow', __prevMap === 'snow');
+            document.body.classList.toggle('inmtn', __prevMap === 'mountain');
+            document.body.classList.toggle('inmoon', __prevMap === 'moon');
+            try { loadWorldWx(__prevMap); } catch (__wxErr) {} // [FB3-D] 天气/梵高也退回旧世界档案
+            $('mapHomeBtn').classList.toggle('active', __prevMap === 'home');
+            $('mapSnowBtn').classList.toggle('active', __prevMap === 'snow');
+            $('mapMtnBtn').classList.toggle('active', __prevMap === 'mountain');
+            $('mapMoonBtn').classList.toggle('active', __prevMap === 'moon');
             $('fadeCover').classList.remove('on');
             teleportBusy = false;
-            if (toSnow) { toast('来到北海道啦：沿雪中小径逛逛站台、木屋、广场和足汤吧'); speak('北海道的雪，我来啦！', 'happy'); }
-            else if (toMtn) { toast('来到雪峰：从山脚站沿登山道一路爬上山顶，泡温泉、敲祈愿钟、坐雪橇滑下来'); speak('好高的雪山！一起爬到山顶去！', 'happy'); }
-            else if (toMoon) { toast('来到月球：低重力一蹦一跳，去躺椅看地球、开月球车兜风还能升空飞行吧'); speak('月球！我们真的到月球啦！', 'happy'); }
-            else toast('回到小屋啦，买的东西都在背包里');
+            toast('世界加载失败，请再试一次');
+            return;
+          }
+          setTimeout(function () {
+            // [FB3-D] 遮罩与锁必清：speak/toast 再抛也不能把传送锁死在已切完的世界里
+            try {
+              $('fadeCover').classList.remove('on');
+              if (toSnow) { toast('来到北海道啦：沿雪中小径逛逛站台、木屋、广场和足汤吧'); speak('北海道的雪，我来啦！', 'happy'); }
+              else if (toMtn) { toast('来到雪峰：从山脚站沿登山道一路爬上山顶，泡温泉、敲祈愿钟、坐雪橇滑下来'); speak('好高的雪山！一起爬到山顶去！', 'happy'); }
+              else if (toMoon) { toast('来到月球：低重力一蹦一跳，去躺椅看地球、开月球车兜风还能升空飞行吧'); speak('月球！我们真的到月球啦！', 'happy'); }
+              else toast('回到小屋啦，买的东西都在背包里');
+            } finally { teleportBusy = false; }
           }, 380);
         }, 480);
       }
@@ -15440,29 +15628,44 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
             if (camTween.k >= 1) {
               camTween = null;
               if (camMode === 'tween') { camMode = 'free'; controls.enabled = true; }
-              else if (camMode === 'follow') controls.enabled = false;
+              else if (camMode === 'follow' || camMode === 'orbit') controls.enabled = false; // [FB3-UI] orbit 到位后 controls 保持禁用，orbit 分支接管
             }
           } else if (followMode) {
-            var delta = char.position.clone().sub(prevCharPos);
-            camera.position.add(delta);
-            controls.target.lerp(__tgtTmp.set(char.position.x, char.position.y + 0.55, char.position.z), 0.12);
+            if (camMode === 'orbit') {
+              // [FB3-UI] 自由环绕（反馈前原样恢复）：手动绕角色旋转 + 目标平滑锁定，全程不经 OrbitControls
+              var oOff = camera.position.clone().sub(char.position);
+              var oAng = 0.55 * dt, oCs = Math.cos(oAng), oSn = Math.sin(oAng);
+              var oNx = oOff.x * oCs - oOff.z * oSn, oNz = oOff.x * oSn + oOff.z * oCs;
+              camera.position.set(char.position.x + oNx, damp(camera.position.y, char.position.y + 2.0, 4, dt), char.position.z + oNz);
+              controls.target.lerp(new THREE.Vector3(char.position.x, char.position.y + 0.55, char.position.z), 0.15);
+              camera.lookAt(controls.target);
+            } else {
+              var delta = char.position.clone().sub(prevCharPos);
+              camera.position.add(delta);
+              controls.target.lerp(__tgtTmp.set(char.position.x, char.position.y + 0.55, char.position.z), 0.12);
+            }
           }
           prevCharPos.copy(char.position);
           // 第三人称防穿地：[CAM-R2] 全景硬钳制 +2.2 ——全景/自由相机（见 panoClampOn）
           // 每帧硬顶在地形上方 2.2，任何旋转/缩放都钻不进地形网格下方看空白虚空；
-          // 角色相机（跟随/漫游）沿用原 +0.42 平滑钳制，第一人称分支原样不动。
+          // 角色相机（跟随/环绕/漫游）沿用原 +0.42 平滑钳制，第一人称分支原样不动。 [FB3-UI] 环绕恢复，钳制走 followMode 分流（panoClampOn 已因 followMode 回 false）
+          // [FB3-CAM] 两档钳制合并为一处事实源 camFloorY：雪峰湖区内下限再取
+          // 水位 +1.2（湖盆地面 43.94 +2.2 = 46.14 只比水位高 0.5，+0.42/+0.3
+          // 档甚至在水位之下 1.3~1.4m）；非湖区/其他世界与旧值完全一致。
           if (!fpv.on) {
             if (panoClampOn()) {
-              var minCamY = camGroundAt(camera.position.x, camera.position.z) + 2.2;
+              var minCamY = camFloorY(camera.position.x, camera.position.z, 2.2);
               if (camera.position.y < minCamY) camera.position.y = minCamY;
             } else {
-              var camMinY = camGroundAt(camera.position.x, camera.position.z) + 0.42;
+              var camMinY = camFloorY(camera.position.x, camera.position.z, 0.42);
               if (camera.position.y < camMinY) camera.position.y += (camMinY - camera.position.y) * Math.min(1, dt * 9 + 0.3);
             }
           } else if (!rideLock.active) {
             // 第一人称防穿地硬钳制：高空下落/月球高跳落地瞬间，相机绝不跌入
             // 地面或山体内部（卡进几何体 = 整屏黑），最低保持在地表上方 0.3
-            var fpMinY = camGroundAt(camera.position.x, camera.position.z) + 0.3;
+            // [FB3-CAM] 雪峰湖区内同升为水位 +1.2（湖盆眼高地面 +0.88 =
+            // 44.82 仍在水位 45.64 之下 0.82m，旧 +0.3 钳制拦不住）。
+            var fpMinY = camFloorY(camera.position.x, camera.position.z, 0.3);
             if (camera.position.y < fpMinY) camera.position.y = fpMinY;
           }
           // 防 NaN 兜底校验：任一相机向量分量非法（零向量归一化/数值溢出）时立即
@@ -15472,12 +15675,14 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
           if (!camVecOK(controls.target)) controls.target.set(char.position.x, char.position.y + 0.55, char.position.z);
           if (!isFinite(camera.quaternion.x + camera.quaternion.y + camera.quaternion.z + camera.quaternion.w)) camera.lookAt(controls.target);
           syncPanoMax(); // 全景拉远上限逐帧对齐当前世界（切图/切视角后立即生效，横屏捏合共用同一值）
-          // OrbitControls 只在 free/spin 且无 tween/跟随/横屏手动拖动时更新（单一控制器原则）
+          // OrbitControls 只在 free/spin 且无 tween/跟随/环绕/横屏手动拖动时更新（单一控制器原则） [FB3-UI] orbit 时 followMode 为真，已在此让位
           if (!fpv.on && worldView !== 'roam' && !camTween && !followMode && !rotOrbitDragging) controls.update();
           // [CAM-R2] controls.update 后二次硬钳制：当帧拖动/缩放也可能把相机压进地形，
           // 最终渲染机位必须在地形 +2.2 之上；抬升后重瞄 target，朝向不歪。
+          // [FB3-CAM] 同上：下限改走 camFloorY（雪峰湖区取水位 +1.2），只抬升
+          // 相机 Y，不动水平位置与朝向（lookAt 只重瞄既有 target）。
           if (panoClampOn()) {
-            var minCamY2 = camGroundAt(camera.position.x, camera.position.z) + 2.2;
+            var minCamY2 = camFloorY(camera.position.x, camera.position.z, 2.2);
             if (camera.position.y < minCamY2) { camera.position.y = minCamY2; camera.lookAt(controls.target); }
           }
 
@@ -15876,12 +16081,13 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
   function clickId(id) { var el = $(id); if (el) el.click(); }
   function q1(sel) { return document.querySelector(sel); }
 
-  /* ---------- Round2 右下视角选择器：直接点选（反馈2轮：已移到左上第二排微图标栏首位 👁 + 下方竖列表，右上角留白） ----------
-     机位/焦点计算仍由主脚本 setWorldView(v) 负责（v: home/free/fpv/roam；视角 3 全景瞬达走 window.__snapHomeView，
+  /* ---------- [FB3-UI] 左上视角选择器：直接点选（反馈2轮：已移到左上第二排微图标栏首位 👁 + 下方竖列表，右上角留白） ----------
+     机位/焦点计算仍由主脚本 setWorldView(v) 负责（v: home/free/orbit/fpv/roam；焦点全景瞬达走 window.__snapHomeView，
      经 .view-chip[data-view] 转发）；这里只做选择器 UI 与状态跟随。
      状态以主脚本 setViewChip() 在 .view-chip 上维护的 .active 为准，绝不自己
-     再维护一份本地序号（上一轮状态错位根源）。 */
-  var VIEW_LABELS = { fpv: '视角 1', roam: '视角 2', home: '视角 3' }; // 反馈轮：选择器只有数字 1/2/3（1=第一人称，2=第三人称，3=焦点全景）；旧环绕视角已删
+     再维护一份本地序号（上一轮状态错位根源）。
+     按钮文案 = 👁 + 当前视角名（第一人称/第三人称/焦点全景/自由环绕），下拉当前项 glacier blue 高亮（.vpick-btn.active）。 */
+  var VIEW_LABELS = { fpv: '第一人称', roam: '第三人称', home: '焦点全景', orbit: '自由环绕' }; // [FB3-UI] 数字 1/2/3 改直观文字名；orbit（自由环绕）本轮恢复为第 4 项
   var viewBtn = $('viewCycleBtn'), viewPicker = $('viewPicker');
   function activeView() {
     var c = q1('.view-chip[data-view].active');
@@ -15892,7 +16098,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
      手持道具本身的逻辑（heldMini / 递给吉伊）在主脚本里原样保留，未动）。 */
   function syncViewPicker() {
     var v = activeView();
-    if (viewBtn) { viewBtn.textContent = '👁'; viewBtn.setAttribute('aria-label', '视角：' + VIEW_LABELS[v]); } // 左上第二排首位只有一个 👁 图标（与拍照 📷 区分）
+    if (viewBtn) { viewBtn.textContent = '👁 ' + VIEW_LABELS[v]; viewBtn.setAttribute('aria-label', '视角：' + VIEW_LABELS[v]); viewBtn.setAttribute('title', '视角：' + VIEW_LABELS[v]); } // [FB3-UI] 按钮直接显示当前视角名（胶囊样式见 #viewCycleBtn），不再是光秃秃的 👁 图标
     document.querySelectorAll('#viewPicker .vpick-btn').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-view') === v);
     });
@@ -16009,7 +16215,7 @@ body.photomode #bagSheet, body.photomode #errBox { display: none !important; }
   document.querySelectorAll('#viewPicker .vpick-btn').forEach(function (b) {
     b.addEventListener('click', function () {
       var v = b.getAttribute('data-view');
-      if (v === 'home' && typeof window.__snapHomeView === 'function') window.__snapHomeView(); /* 反馈轮：视角 3 全景瞬达，直接切机位 */
+      if (v === 'home' && typeof window.__snapHomeView === 'function') window.__snapHomeView(); /* [FB3-UI] 焦点全景瞬达，直接切机位（上轮做法不动，不改回慢速飞入） */
       else { var chip = q1('.view-chip[data-view="' + v + '"]'); if (chip) chip.click(); } /* 已有切换入口：主脚本 .view-chip -> setWorldView(v) */
       closeViewPicker();
       setTimeout(syncViewPicker, 120);
